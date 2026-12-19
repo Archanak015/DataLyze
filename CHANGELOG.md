@@ -2,6 +2,18 @@
 
 All notable changes to **DataLyze** are documented in this file.
 
+## [1.0-phase4] - 2026-12-19
+
+### Added
+- **Phase 4 – LLM Integration** complete:
+  - Multi-provider LLM abstraction (`OllamaProvider`, `OpenAICompatibleProvider`, `HuggingFaceInferenceProvider`, `LocalGGUFProvider`, `GeminiProvider`, plus built-in deterministic `grounded_analyst` fallback) supporting `llama3`, `gemma`, `mistral`, `phi`, and `qwen` in [mcp-server/llm/providers.py](mcp-server/llm/providers.py).
+  - Grounded AI analyst engine in [mcp-server/llm/analyst.py](mcp-server/llm/analyst.py) delivering dataset summarization, quality & missing-value audits, chart explanations across all chart types, business insights (revenue, customers, KPIs, risks, opportunities), PDF-ready Markdown reports, and SSE streaming conversational chat.
+  - Session-isolated JSON conversation memory with context-window token trimming in [mcp-server/llm/memory.py](mcp-server/llm/memory.py), 8 reusable prompt templates in [mcp-server/llm/prompts.py](mcp-server/llm/prompts.py), and token/latency/cost observability in [mcp-server/llm/observability.py](mcp-server/llm/observability.py).
+  - Prompt-injection guardrails, HTML/script output sanitization, and API-key redaction in [mcp-server/llm/security.py](mcp-server/llm/security.py), plus MCP tool bindings (`llm_summarize_dataset`, `llm_explain_chart`, `llm_chat`) in [mcp-server/server.py](mcp-server/server.py).
+  - Express `/api/llm/*` REST & SSE streaming endpoints behind sliding-window rate limiting in [backend/src/routes/llmRoutes.js](backend/src/routes/llmRoutes.js), [backend/src/controllers/llmController.js](backend/src/controllers/llmController.js), [backend/src/services/llmService.js](backend/src/services/llmService.js), and [backend/src/middleware/rateLimiter.js](backend/src/middleware/rateLimiter.js).
+  - Frontend **AI Analyst & LLM Studio** ([frontend/src/components/llm/LLMStudio.jsx](frontend/src/components/llm/LLMStudio.jsx), [frontend/src/components/llm/llmApi.js](frontend/src/components/llm/llmApi.js)) integrated into [frontend/src/App.jsx](frontend/src/App.jsx) with provider/model selectors, streaming Markdown/code/citation chat, conversation history, chart explanation, business insights, Markdown/PDF report exports, and observability dashboard.
+  - Phase 4 automated tests: [mcp-server/tests/test_phase4_llm.py](mcp-server/tests/test_phase4_llm.py), [backend/tests/llm.test.js](backend/tests/llm.test.js), and [frontend/tests/llmApi.test.js](frontend/tests/llmApi.test.js).
+
 ## [1.0-phase3] - 2026-12-19
 
 ### Added

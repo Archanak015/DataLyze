@@ -20,6 +20,7 @@ const { runPythonAgent } = require("./services/pythonAgentService");
 const authRoutes = require("./routes/authRoutes");
 const mlRoutes = require("./routes/mlRoutes");
 const dlRoutes = require("./routes/dlRoutes");
+const llmRoutes = require("./routes/llmRoutes");
 const sqlService = require("./services/sqlService");
 const promptService = require("./services/promptService");
 const gitService = require("./services/gitService");
@@ -318,6 +319,11 @@ app.use(
 app.use(
     "/api/dl",
     dlRoutes
+);
+
+app.use(
+    "/api/llm",
+    llmRoutes
 );
 
 // ============================================================

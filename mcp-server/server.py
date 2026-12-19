@@ -241,6 +241,47 @@ def dl_sentiment_batch(texts: list, mode: str = "multiclass"):
         return {"success": False, "error": str(e)}
 
 
+@mcp.tool()
+def llm_summarize_dataset(file_path: str, provider: str = "", model: str = ""):
+    try:
+        from llm.runner import execute_llm_action
+        return execute_llm_action(
+            "summarize",
+            {"filePath": file_path, "provider": provider or None, "model": model or None},
+        )
+    except Exception as e:
+        return {"success": False, "error": str(e)}
+
+
+@mcp.tool()
+def llm_explain_chart(file_path: str, chart_type: str = "bar", x_column: str = "", y_column: str = ""):
+    try:
+        from llm.runner import execute_llm_action
+        return execute_llm_action(
+            "explain_chart",
+            {
+                "filePath": file_path,
+                "chartType": chart_type,
+                "xColumn": x_column or None,
+                "yColumn": y_column or None,
+            },
+        )
+    except Exception as e:
+        return {"success": False, "error": str(e)}
+
+
+@mcp.tool()
+def llm_chat(question: str, file_path: str = "", session_id: str = "default"):
+    try:
+        from llm.runner import execute_llm_action
+        return execute_llm_action(
+            "chat",
+            {"question": question, "filePath": file_path or None, "sessionId": session_id},
+        )
+    except Exception as e:
+        return {"success": False, "error": str(e)}
+
+
 @mcp.custom_route("/health", methods=["GET"])
 async def health(request: Request):
     return JSONResponse({
@@ -257,7 +298,10 @@ async def health(request: Request):
             "ml_predict",
             "dl_train_model",
             "dl_predict",
-            "dl_sentiment_batch"
+            "dl_sentiment_batch",
+            "llm_summarize_dataset",
+            "llm_explain_chart",
+            "llm_chat"
         ]
     })
 

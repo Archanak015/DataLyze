@@ -90,6 +90,7 @@ import ChartErrorBoundary from "./components/analytics/ChartErrorBoundary";
 import CombinedComparativeDashboard from "./components/analytics/CombinedComparativeDashboard";
 import MLStudio from "./components/ml/MLStudio";
 import DLStudio from "./components/dl/DLStudio";
+import LLMStudio from "./components/llm/LLMStudio";
 
 const API_URL = import.meta.env.VITE_API_BASE_URL || "http://localhost:5000";
 const MAX_UPLOAD_FILES = 11;
@@ -11962,6 +11963,30 @@ function App() {
             </div>
           </div>
 
+          <div
+            className={`service-card ${
+              activeSource === "llm" ? "active-service" : ""
+            }`}
+            onClick={() => {
+              setActiveSource("llm");
+              setError("");
+            }}
+          >
+            <div className="service-icon">
+              <Sparkles size={21} />
+            </div>
+
+            <div>
+              <div className="service-title">
+                AI Analyst LLM
+              </div>
+
+              <div className="service-description">
+                Copilot, Insights & Reports
+              </div>
+            </div>
+          </div>
+
         </div>
 
         {/* ACTIVE SOURCE PANEL */}
@@ -13173,6 +13198,13 @@ function App() {
 
         {activeSource === "dl" && (
           <DLStudio activeDataset={uploadedDatasets[activeDatasetIndex] || null} />
+        )}
+
+        {activeSource === "llm" && (
+          <LLMStudio
+            activeDataset={uploadedDatasets[activeDatasetIndex] || null}
+            activeChart={{ chartType: selectedChartType, xColumn, yColumn }}
+          />
         )}
 
         {/* ==================================================
