@@ -5,7 +5,7 @@
   "scripts": {
     "start": "node src/server.js",
     "dev": "nodemon --watch src --ignore uploads/ src/server.js",
-    "test": "node --test tests/*.test.js",
+    "test": "node --test --test-concurrency=2 tests/*.test.js",
     "lint": "node -e \"const cp=require('child_process'); for(const f of ['src/server.js','src/config/env.js','src/utils/safeJson.js','src/utils/pythonRunner.js','src/controllers/authController.js','src/controllers/mlController.js','src/controllers/dlController.js','src/controllers/llmController.js','src/controllers/nl2sqlController.js','src/controllers/ragController.js','src/controllers/multiAgentController.js','src/controllers/researchController.js','src/middleware/authMiddleware.js','src/middleware/rateLimiter.js','src/routes/authRoutes.js','src/routes/mlRoutes.js','src/routes/dlRoutes.js','src/routes/llmRoutes.js','src/routes/nl2sqlRoutes.js','src/routes/ragRoutes.js','src/routes/multiAgentRoutes.js','src/routes/researchRoutes.js','src/services/userService.js','src/services/sqlService.js','src/services/gitService.js','src/services/promptService.js','src/services/pythonAgentService.js','src/services/datasetIngestionService.js','src/services/mlService.js','src/services/dlService.js','src/services/llmService.js','src/services/nl2sqlService.js','src/services/ragService.js','src/services/multiAgentService.js','src/services/researchService.js']){cp.execFileSync('node',['--check',f],{stdio:'inherit'})}\"",
     "format:check": "python ../scripts/check_quality.py",
     "format": "python ../scripts/check_quality.py --fix"
