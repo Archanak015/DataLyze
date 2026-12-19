@@ -56,6 +56,16 @@ AI-powered data analysis platform combining a React 19 + Vite interactive analyt
 
 ---
 
+## Phase 6 Status: Retrieval-Augmented Generation (RAG)
+
+- **Multi-Format Ingestion & Security Pipeline:** Validates extensions, size limits (`50 MB`), executable magic bytes (`MZ`/`ELF`), and SHA-256 duplicates (`mcp-server/rag/security.py`); extracts pages, metadata, tables, embedded images, OCR fallback text (`pytesseract`), and language tags across **PDF, DOCX, PPTX, XLSX, CSV, TXT, Markdown, HTML, JSON, and XML** with boundary-aware overlapping chunking (`mcp-server/rag/processor.py`).
+- **Configurable Embeddings & Dual Vector Databases:** Supports **Sentence Transformers**, **Hugging Face Inference**, **Ollama Embeddings**, and **OpenAI-Compatible Embeddings** (`mcp-server/rag/embeddings.py`), paired with switchable **ChromaDB** (SQLite + vector persistence) and **FAISS** (`IndexFlatIP` similarity index) vector stores supporting incremental upserts, deletions, metadata filtering, and live collection re-indexing (`mcp-server/rag/vectordb.py`).
+- **Hybrid Retrieval, Citations & AI Question Answering:** Combines dense vector search + TF-IDF lexical retrieval + phrase/diversity re-ranking (`mcp-server/rag/retriever.py`) and grounded RAG chat returning source citations, confidence scores, highlighted retrieved passages, referenced documents, and citation attribution verification (`mcp-server/rag/intelligence.py`).
+- **Document Intelligence & Knowledge Base:** Generates executive summaries, key points, action items, risks, opportunities, KPI extraction, Named Entity Recognition (NER), keywords, K-Means topic clusters, similar document lookup, and cross-document comparison (`mcp-server/rag/intelligence.py`), backed by collections, tags, categories, favorites, version history (`v1`, `v2`), shared/private visibility permissions, search history, and observability telemetry (`mcp-server/rag/knowledge_base.py`, `observability.py`).
+- **Frontend Document Intelligence Studio:** Drag-and-drop multi-file & folder upload with background indexing jobs, folder tree explorer, hybrid search, citation highlighting, iframe PDF preview, cross-doc comparison, and embedding/ChromaDB/FAISS settings in `frontend/src/components/rag/DocumentIntelligenceStudio.jsx`.
+
+---
+
 ## Architecture
 
 ```text
@@ -66,8 +76,8 @@ DataLyze/
 │   │   ├── controllers/      # Auth request handlers
 │   │   ├── middleware/       # JWT auth protection & LLM rateLimiter
 │   │   ├── models/           # Mongoose User schema
-│   │   ├── routes/           # /api/auth, /api/ml, /api/dl, /api/llm, and /api/nl2sql routes
-│   │   ├── services/         # SQL, GitHub, Python agent, prompt, ingestion, ML, DL, LLM, NL2SQL services
+│   │   ├── routes/           # /api/auth, /api/ml, /api/dl, /api/llm, /api/nl2sql, and /api/rag routes
+│   │   ├── services/         # SQL, GitHub, Python agent, prompt, ingestion, ML, DL, LLM, NL2SQL, RAG services
 │   │   ├── utils/            # Shared safeJson parser & pythonRunner
 │   │   └── server.js         # Express app & REST endpoints
 │   └── tests/                # Node integration & security tests
@@ -78,17 +88,19 @@ DataLyze/
 │   │   ├── components/dl/         # DLStudio, DLVisualizations, dlApi client
 │   │   ├── components/llm/        # LLMStudio AI Copilot & llmApi SSE client
 │   │   ├── components/nl2sql/     # SQLCopilotStudio, SQLVisualizer & nl2sqlApi client
+│   │   ├── components/rag/        # DocumentIntelligenceStudio & ragApi client
 │   │   ├── pages/            # LandingPage, Auth
 │   │   └── App.jsx           # Main analytics workspace
-│   └── tests/                # Analytics, ML, DL, LLM, and NL2SQL frontend tests
+│   └── tests/                # Analytics, ML, DL, LLM, NL2SQL, and RAG frontend tests
 ├── mcp-server/               # Python 3.11 FastMCP & analytics agents (:8000)
 │   ├── agents/               # orchestrator, analysis_agent, insights_agent, prompt_agent, copilot_engine, ingestion_pipeline
 │   ├── ml/                   # Phase 2 ML preprocessing, pipelines, registry, reporting, runner
 │   ├── dl/                   # Phase 3 Deep Learning (PyTorch, TorchVision, Transformers)
 │   ├── llm/                  # Phase 4 LLM providers, prompts, memory, security, observability, analyst
 │   ├── nl2sql/               # Phase 5 LangChain SQLAgent, schema intel, optimizer, explainer, visualizer
+│   ├── rag/                  # Phase 6 RAG processor, embeddings, ChromaDB/FAISS stores, retriever, intelligence
 │   ├── utils/                # SQLite query runner
-│   ├── tests/                # Phase 1 through Phase 5 unit tests
+│   ├── tests/                # Phase 1 through Phase 6 unit tests
 │   └── server.py             # FastMCP tool definitions
 ├── DB/                       # Sample SQLite database (Students.db)
 └── scripts/                  # Repository formatting & syntax check utility
@@ -109,7 +121,14 @@ cp mcp-server/.env.example mcp-server/.env
 
 - `backend/.env`: `PORT`, `MONGODB_URI`, `FRONTEND_URL`, `JWT_SECRET`, `ENABLE_DEV_SEED`, `LLM_RATE_LIMIT_WINDOW_MS`, `LLM_RATE_LIMIT_MAX`
 - `frontend/.env`: `VITE_API_BASE_URL`
-- `mcp-server/.env`: `GEMINI_API_KEY`, `MONGODB_URI`, `LLM_DEFAULT_PROVIDER`, `LLM_DEFAULT_MODEL`, `OLLAMA_BASE_URL`, `OPENAI_BASE_URL`, `OPENAI_API_KEY`, `HF_INFERENCE_BASE_URL`, `HF_API_TOKEN`, `GGUF_MODEL_PATH`, `LLAMA_SERVER_URL`, `LLM_TEMPERATURE`, `LLM_MAX_OUTPUT_TOKENS`, `LLM_MAX_CONTEXT_TOKENS`, `NL2SQL_ALLOW_WRITE`, `NL2SQL_QUERY_TIMEOUT_SEC`
+- `mcp-server/.env`: `GEMINI_API_KEY`, `MONGODB_URI`, `LLM_DEFAULT_PROVIDER`, `LLM_DEFAULT_MODEL`, `OLLAMA_BASE_URL`, `OPENAI_BASE_URL`, `OPENAI_API_KEY`, `HF_INFERENCE_BASE_URL`, `HF_API_TOKEN`, `GGUF_MODEL_PATH`, `LLAMA_SERVER_URL`, `LLM_TEMPERATURE`, `LLM_MAX_OUTPUT_TOKENS`, `LLM_MAX_CONTEXT_TOKENS`, `NL2SQL_ALLOW_WRITE`, `NL2SQL_QUERY_TIMEOUT_SEC`, `RAG_EMBEDDING_PROVIDER`, `RAG_EMBEDDING_MODEL`, `RAG_VECTOR_DB`, `RAG_CHUNK_SIZE`, `RAG_CHUNK_OVERLAP`, `RAG_MAX_FILE_SIZE_MB`
+
+### RAG Architecture, Embeddings & Vector Database Setup
+
+- **Supported Document Formats:** `.pdf`, `.docx`, `.pptx`, `.xlsx`/`.xls`, `.csv`, `.txt`, `.md`/`.markdown`, `.html`/`.htm`, `.json`, and `.xml` (with OCR hooks via `pytesseract` + embedded image & table extraction).
+- **Embedding Setup:** Configure `RAG_EMBEDDING_PROVIDER` to `sentence_transformers` (`all-MiniLM-L6-v2` / `BAAI/bge-small-en-v1.5`), `huggingface` (`HF_API_TOKEN`), `ollama` (`ollama pull nomic-embed-text`), or `openai_compatible` (`OPENAI_API_KEY`, `text-embedding-3-small`), or switch live via `POST /api/rag/embeddings/config`.
+- **ChromaDB Setup (Default):** `RAG_VECTOR_DB=chromadb` stores SQLite metadata + persisted chunk vectors under `mcp-server/data/rag_vectors/chromadb/<collection>/` (automatically uses native `chromadb` if installed).
+- **FAISS Setup:** Set `RAG_VECTOR_DB=faiss` (or re-index live via `POST /api/rag/vectordb/reindex`) to build high-throughput `IndexFlatIP` vector indices under `mcp-server/data/rag_vectors/faiss/<collection>/`.
 
 ### SQL Agent & NL2SQL Workflow Guide
 
@@ -174,6 +193,7 @@ mcp-server/venv/Scripts/python.exe mcp-server/tests/test_phase2_ml.py
 mcp-server/venv/Scripts/python.exe mcp-server/tests/test_phase3_dl.py
 mcp-server/venv/Scripts/python.exe mcp-server/tests/test_phase4_llm.py
 mcp-server/venv/Scripts/python.exe mcp-server/tests/test_phase5_nl2sql.py
+mcp-server/venv/Scripts/python.exe mcp-server/tests/test_phase6_rag.py
 mcp-server/venv/Scripts/python.exe mcp-server/test_copilot_rag.py
 mcp-server/venv/Scripts/python.exe mcp-server/test_nl_query_engine.py
 ```
@@ -207,6 +227,10 @@ mcp-server/venv/Scripts/python.exe mcp-server/test_nl_query_engine.py
 | `POST` | `/api/nl2sql/ask`, `/api/nl2sql/generate`, `/api/nl2sql/validate`, `/api/nl2sql/execute` | English-to-SQL generation, validation, safe execution & auto-repair across DBs |
 | `POST` | `/api/nl2sql/explain`, `/api/nl2sql/optimize`, `/api/nl2sql/visualize`, `/api/nl2sql/schema` | AI SQL explanation, EXPLAIN plan scoring, 9-type charts & PK/FK schema discovery |
 | `GET` / `POST` / `DELETE` | `/api/nl2sql/connections`, `/api/nl2sql/history`, `/api/nl2sql/saved`, `/api/nl2sql/observability` | DB connection management, query history, saved queries & observability/audit logs |
+| `POST` / `GET` | `/api/rag/upload`, `/api/rag/index`, `/api/rag/jobs/:jobId` | Multi-file/folder document upload (10 formats), security checks & background indexing |
+| `GET` / `PATCH` / `DELETE` | `/api/rag/documents`, `/api/rag/documents/:id`, `/api/rag/documents/:id/preview` | Document explorer, PDF/file preview, tags/category/visibility updates, favorites & deletion |
+| `POST` | `/api/rag/search`, `/api/rag/chat`, `/api/rag/compare`, `/api/rag/documents/:id/intelligence` | Hybrid search, grounded citation Q&A, cross-document comparison, NER/KPIs/summaries |
+| `GET` / `POST` / `DELETE` | `/api/rag/collections`, `/api/rag/embeddings`, `/api/rag/vectordb`, `/api/rag/observability` | Knowledge base collections, embedding config, ChromaDB/FAISS re-indexing & telemetry |
 
 ---
 
@@ -254,9 +278,18 @@ curl -X POST http://localhost:5000/api/nl2sql/ask \
     "sessionId": "sales_session_1",
     "question": "Show total revenue by customer segment top 5"
   }'
+
+# Phase 6 RAG Document Upload & Grounded Citation Q&A Example
+curl -X POST http://localhost:5000/api/rag/upload \
+  -F "collection=research_papers" \
+  -F "files=@report.pdf"
+
+curl -X POST http://localhost:5000/api/rag/chat \
+  -H "Content-Type: application/json" \
+  -d '{"collection": "research_papers", "question": "What are the main findings and ARR figures?"}'
 ```
 
-### Deployment Notes (Phase 4)
+### Deployment Notes (Phases 4–6)
 
-- Deploy the Express API gateway (`backend/src/server.js`) alongside the Python `mcp-server` virtualenv with persistent write access for `mcp-server/data/conversations/` and `mcp-server/saved_models/`.
-- Configure `LLM_RATE_LIMIT_MAX` and `LLM_MAX_CONTEXT_TOKENS` per environment and never commit `.env` files containing provider tokens (`OPENAI_API_KEY`, `HF_API_TOKEN`, `GEMINI_API_KEY`).
+- Deploy the Express API gateway (`backend/src/server.js`) alongside the Python `mcp-server` virtualenv with persistent write access for `mcp-server/data/` (conversations, NL2SQL history/connections, RAG collections, ChromaDB/FAISS vectors, extracted media) and `backend/uploads/rag/`.
+- Configure `LLM_RATE_LIMIT_MAX`, `RAG_MAX_FILE_SIZE_MB`, `RAG_VECTOR_DB`, and `NL2SQL_ALLOW_WRITE=false` per environment and never commit `.env` files containing provider tokens (`OPENAI_API_KEY`, `HF_API_TOKEN`, `GEMINI_API_KEY`).

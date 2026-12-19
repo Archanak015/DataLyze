@@ -312,6 +312,33 @@ def nl2sql_explain_sql(sql: str, connection_id: str = "sample_ecommerce"):
         return {"success": False, "error": str(e)}
 
 
+@mcp.tool()
+def rag_search_documents(query: str, collection: str = "default", top_k: int = 5):
+    try:
+        from rag.runner import execute_rag_action
+        return execute_rag_action("search", {"query": query, "collection": collection, "topK": top_k})
+    except Exception as e:
+        return {"success": False, "error": str(e)}
+
+
+@mcp.tool()
+def rag_chat_documents(question: str, collection: str = "default", top_k: int = 5):
+    try:
+        from rag.runner import execute_rag_action
+        return execute_rag_action("chat", {"question": question, "collection": collection, "topK": top_k})
+    except Exception as e:
+        return {"success": False, "error": str(e)}
+
+
+@mcp.tool()
+def rag_analyze_document(doc_id: str):
+    try:
+        from rag.runner import execute_rag_action
+        return execute_rag_action("intelligence", {"docId": doc_id})
+    except Exception as e:
+        return {"success": False, "error": str(e)}
+
+
 @mcp.custom_route("/health", methods=["GET"])
 async def health(request: Request):
     return JSONResponse({
@@ -334,7 +361,10 @@ async def health(request: Request):
             "llm_chat",
             "nl2sql_ask",
             "nl2sql_inspect_schema",
-            "nl2sql_explain_sql"
+            "nl2sql_explain_sql",
+            "rag_search_documents",
+            "rag_chat_documents",
+            "rag_analyze_document"
         ]
     })
 

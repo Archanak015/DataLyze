@@ -30,6 +30,9 @@ mcp-server/data/nl2sql_history.json
 mcp-server/data/nl2sql_observability.json
 mcp-server/data/nl2sql_saved.json
 mcp-server/data/nl2sql_memory/
+mcp-server/data/rag_*.json
+mcp-server/data/rag_media/
+mcp-server/data/rag_vectors/
 *.log
 .vscode/
 .DS_Store

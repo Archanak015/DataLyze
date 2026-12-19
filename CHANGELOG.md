@@ -2,6 +2,19 @@
 
 All notable changes to **DataLyze** are documented in this file.
 
+## [1.0-phase6] - 2026-12-19
+
+### Added
+- **Phase 6 – Retrieval-Augmented Generation (RAG)** complete:
+  - Multi-format document ingestion & smart overlapping chunking across PDF, DOCX, PPTX, XLSX/XLS, CSV, TXT, Markdown, HTML, JSON, and XML with page segmentation, table/image extraction, metadata extraction, OCR hooks (`pytesseract`), and language detection in [mcp-server/rag/processor.py](mcp-server/rag/processor.py).
+  - Security & validation pipeline with magic-byte malware checks, 50MB size enforcement, SHA-256 duplicate tracking, prompt-injection defense, RBAC document visibility checks, and citation attribution verification in [mcp-server/rag/security.py](mcp-server/rag/security.py).
+  - Configurable embedding providers (`SentenceTransformerEmbeddingProvider`, `HuggingFaceEmbeddingProvider`, `OllamaEmbeddingProvider`, `OpenAIEmbeddingProvider`) in [mcp-server/rag/embeddings.py](mcp-server/rag/embeddings.py) and switchable **ChromaDB** + **FAISS** vector stores with incremental upsert, delete, metadata filters, and live re-indexing in [mcp-server/rag/vectordb.py](mcp-server/rag/vectordb.py).
+  - Hybrid search & re-ranking retrieval engine in [mcp-server/rag/retriever.py](mcp-server/rag/retriever.py), plus grounded RAG Q&A, Executive Summaries, KPI extraction, NER, keywords, K-Means topic clustering, cross-document comparison, and similar-document matching in [mcp-server/rag/intelligence.py](mcp-server/rag/intelligence.py).
+  - Knowledge Base collections, tags, categories, favorites, version history, search history, RAG observability telemetry, CLI runner, and MCP tools (`rag_search_documents`, `rag_chat_documents`, `rag_analyze_document`) in [mcp-server/rag/knowledge_base.py](mcp-server/rag/knowledge_base.py), [mcp-server/rag/observability.py](mcp-server/rag/observability.py), [mcp-server/rag/runner.py](mcp-server/rag/runner.py), and [mcp-server/server.py](mcp-server/server.py).
+  - Express `/api/rag/*` APIs with multi-file & folder Multer uploads, raw PDF/file preview, and background indexing jobs in [backend/src/routes/ragRoutes.js](backend/src/routes/ragRoutes.js), [backend/src/controllers/ragController.js](backend/src/controllers/ragController.js), and [backend/src/services/ragService.js](backend/src/services/ragService.js).
+  - Responsive **Document Intelligence Studio** ([frontend/src/components/rag/DocumentIntelligenceStudio.jsx](frontend/src/components/rag/DocumentIntelligenceStudio.jsx), [frontend/src/components/rag/ragApi.js](frontend/src/components/rag/ragApi.js)) integrated into [frontend/src/App.jsx](frontend/src/App.jsx).
+  - Phase 6 tests: [mcp-server/tests/test_phase6_rag.py](mcp-server/tests/test_phase6_rag.py), [backend/tests/rag.test.js](backend/tests/rag.test.js), and [frontend/tests/ragApi.test.js](frontend/tests/ragApi.test.js).
+
 ## [1.0-phase5] - 2026-12-19
 
 ### Added
