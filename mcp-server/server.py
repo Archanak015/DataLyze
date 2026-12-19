@@ -366,6 +366,43 @@ def agents_workflow_status(workflow_id: str):
         return {"success": False, "error": str(e)}
 
 
+@mcp.tool()
+def research_explain_model(target_column: str = "", row_index: int = 0):
+    try:
+        from research.runner import execute_research_action
+        return execute_research_action("xai_explain", {"targetColumn": target_column or None, "rowIndex": row_index})
+    except Exception as e:
+        return {"success": False, "error": str(e)}
+
+
+@mcp.tool()
+def research_check_hallucination(answer: str, contexts_json: str = "[]"):
+    try:
+        from research.runner import execute_research_action
+        ctxs = json.loads(contexts_json)
+        return execute_research_action("hallucination_check", {"answer": answer, "contexts": ctxs})
+    except Exception as e:
+        return {"success": False, "error": str(e)}
+
+
+@mcp.tool()
+def research_evaluate_rag(collection: str = ""):
+    try:
+        from research.runner import execute_research_action
+        return execute_research_action("rag_eval", {"collection": collection or None})
+    except Exception as e:
+        return {"success": False, "error": str(e)}
+
+
+@mcp.tool()
+def research_safety_check(text: str):
+    try:
+        from research.runner import execute_research_action
+        return execute_research_action("safety_audit", {"text": text})
+    except Exception as e:
+        return {"success": False, "error": str(e)}
+
+
 @mcp.custom_route("/health", methods=["GET"])
 async def health(request: Request):
     return JSONResponse({
@@ -394,7 +431,11 @@ async def health(request: Request):
             "rag_analyze_document",
             "agents_list",
             "agents_run_workflow",
-            "agents_workflow_status"
+            "agents_workflow_status",
+            "research_explain_model",
+            "research_check_hallucination",
+            "research_evaluate_rag",
+            "research_safety_check"
         ]
     })
 

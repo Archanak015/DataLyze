@@ -2,6 +2,21 @@
 
 All notable changes to **DataLyze** are documented in this file.
 
+## [1.0-phase8] - 2026-12-19
+
+### Added
+- **Phase 8 – Research Features** complete:
+  - Explainable AI (`explain_model_predictions`) computing Monte-Carlo coalition Shapley (SHAP) local & global attributions, kernel-weighted Ridge LIME explanations with local fidelity $R^2$, and counterfactual recommendations in [mcp-server/research/xai.py](mcp-server/research/xai.py).
+  - Hallucination Detection (`detect_hallucinations`) verifying claim grounding, fabricated numeric detection, and polarity contradiction checks in [mcp-server/research/hallucination.py](mcp-server/research/hallucination.py).
+  - RAG Evaluation Framework (`evaluate_rag_pipeline`) computing Faithfulness, Answer Relevance, Context Precision, Context Recall, and Citation Accuracy in [mcp-server/research/rag_eval.py](mcp-server/research/rag_eval.py).
+  - AI Safety Framework (`evaluate_ai_safety`) with PII redaction, prompt-injection/jailbreak scanning, toxicity screening, and demographic bias checks in [mcp-server/research/safety.py](mcp-server/research/safety.py).
+  - Multilingual AI Engine (`process_multilingual_query`) supporting 8 languages (`en`, `es`, `fr`, `de`, `hi`, `pt`, `ja`, `zh`) with cross-lingual query normalization & grounded QA in [mcp-server/research/multilingual.py](mcp-server/research/multilingual.py).
+  - Benchmarking Suite & Efficient Inference Pipelines (`run_benchmark_suite`, `run_efficient_inference_pipeline`) measuring ML/Vector throughput plus PyTorch Dynamic INT8 Quantization, TorchScript JIT Tracing, and result caching in [mcp-server/research/benchmarks.py](mcp-server/research/benchmarks.py) and [mcp-server/research/inference.py](mcp-server/research/inference.py).
+  - Persistent Experiment Tracking (`log_experiment_run`, `compare_experiment_runs`) in [mcp-server/research/experiments.py](mcp-server/research/experiments.py), CLI runner & MCP tools in [mcp-server/research/runner.py](mcp-server/research/runner.py) and [mcp-server/server.py](mcp-server/server.py).
+  - Express `/api/research/*` REST APIs in [backend/src/routes/researchRoutes.js](backend/src/routes/researchRoutes.js), [backend/src/controllers/researchController.js](backend/src/controllers/researchController.js), and [backend/src/services/researchService.js](backend/src/services/researchService.js).
+  - Responsive **Research Studio** ([frontend/src/components/research/ResearchStudio.jsx](frontend/src/components/research/ResearchStudio.jsx), [frontend/src/components/research/researchApi.js](frontend/src/components/research/researchApi.js)) integrated into [frontend/src/App.jsx](frontend/src/App.jsx).
+  - Phase 8 automated tests: [mcp-server/tests/test_phase8_research.py](mcp-server/tests/test_phase8_research.py), [backend/tests/research.test.js](backend/tests/research.test.js), and [frontend/tests/researchApi.test.js](frontend/tests/researchApi.test.js).
+
 ## [1.0-phase7] - 2026-12-19
 
 ### Added

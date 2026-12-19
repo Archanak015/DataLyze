@@ -94,6 +94,7 @@ import LLMStudio from "./components/llm/LLMStudio";
 import SQLCopilotStudio from "./components/nl2sql/SQLCopilotStudio";
 import DocumentIntelligenceStudio from "./components/rag/DocumentIntelligenceStudio";
 import AgentsStudio from "./components/agents/AgentsStudio";
+import ResearchStudio from "./components/research/ResearchStudio";
 
 const API_URL = import.meta.env.VITE_API_BASE_URL || "http://localhost:5000";
 const MAX_UPLOAD_FILES = 11;
@@ -12062,6 +12063,30 @@ function App() {
             </div>
           </div>
 
+          <div
+            className={`service-card ${
+              activeSource === "research" ? "active-service" : ""
+            }`}
+            onClick={() => {
+              setActiveSource("research");
+              setError("");
+            }}
+          >
+            <div className="service-icon">
+              <Lightbulb size={21} />
+            </div>
+
+            <div>
+              <div className="service-title">
+                Research Studio
+              </div>
+
+              <div className="service-description">
+                XAI, Safety & Benchmarks
+              </div>
+            </div>
+          </div>
+
         </div>
 
         {/* ACTIVE SOURCE PANEL */}
@@ -13288,6 +13313,10 @@ function App() {
 
         {activeSource === "agents" && (
           <AgentsStudio activeDataset={uploadedDatasets[activeDatasetIndex] || null} />
+        )}
+
+        {activeSource === "research" && (
+          <ResearchStudio activeDataset={uploadedDatasets[activeDatasetIndex] || null} />
         )}
 
         {/* ==================================================

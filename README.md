@@ -76,6 +76,15 @@ AI-powered data analysis platform combining a React 19 + Vite interactive analyt
 
 ---
 
+## Phase 8 Status: Research Features
+
+- **Explainable AI (SHAP & LIME):** Computes local Monte-Carlo coalition Shapley values (`shap_local`), global mean $|SHAP|$ importances (`shap_global`), exponential-kernel Ridge local surrogate weights (`lime_explanation` with $R^2$ fidelity), and what-if counterfactual suggestions (`mcp-server/research/xai.py`).
+- **Hallucination Detection & RAG Evaluation:** Verifies claim grounding, detects fabricated numbers and polarity contradictions (`mcp-server/research/hallucination.py`), and scores RAG pipelines on Faithfulness, Answer Relevance, Context Precision, Context Recall, and Citation Accuracy (`mcp-server/research/rag_eval.py`).
+- **AI Safety & Multilingual AI:** Scans prompts/responses for PII (email, phone, SSN, credit card), secret keys, prompt injection, jailbreaks, toxicity, and bias (`mcp-server/research/safety.py`); detects and translates/answers across 8 languages (`en`, `es`, `fr`, `de`, `hi`, `pt`, `ja`, `zh`) in `mcp-server/research/multilingual.py`.
+- **Benchmarks, Efficient Inference & Experiment Tracking:** Benchmarks ML regressors, vector top-K search, PyTorch Dynamic **INT8 Quantization**, **TorchScript JIT Tracing**, micro-batching, and hash caching (`mcp-server/research/benchmarks.py`, `inference.py`), logging and comparing experiment runs (`mcp-server/research/experiments.py`) inside **Research Studio** (`frontend/src/components/research/ResearchStudio.jsx`).
+
+---
+
 ## Architecture
 
 ```text
@@ -86,8 +95,8 @@ DataLyze/
 │   │   ├── controllers/      # Auth request handlers
 │   │   ├── middleware/       # JWT auth protection & LLM rateLimiter
 │   │   ├── models/           # Mongoose User schema
-│   │   ├── routes/           # /api/auth, /api/ml, /api/dl, /api/llm, /api/nl2sql, /api/rag, and /api/agents routes
-│   │   ├── services/         # SQL, GitHub, Python agent, prompt, ingestion, ML, DL, LLM, NL2SQL, RAG, Multi-Agent services
+│   │   ├── routes/           # /api/auth, /api/ml, /api/dl, /api/llm, /api/nl2sql, /api/rag, /api/agents, and /api/research routes
+│   │   ├── services/         # SQL, GitHub, Python agent, prompt, ingestion, ML, DL, LLM, NL2SQL, RAG, Agents, Research services
 │   │   ├── utils/            # Shared safeJson parser & pythonRunner
 │   │   └── server.js         # Express app & REST endpoints
 │   └── tests/                # Node integration & security tests
@@ -100,9 +109,10 @@ DataLyze/
 │   │   ├── components/nl2sql/     # SQLCopilotStudio, SQLVisualizer & nl2sqlApi client
 │   │   ├── components/rag/        # DocumentIntelligenceStudio & ragApi client
 │   │   ├── components/agents/     # AgentsStudio DAG builder & agentApi client
+│   │   ├── components/research/   # ResearchStudio (XAI, Eval, Safety, Benchmarks) & researchApi client
 │   │   ├── pages/            # LandingPage, Auth
 │   │   └── App.jsx           # Main analytics workspace
-│   └── tests/                # Analytics, ML, DL, LLM, NL2SQL, RAG, and Agents frontend tests
+│   └── tests/                # Analytics, ML, DL, LLM, NL2SQL, RAG, Agents, and Research frontend tests
 ├── mcp-server/               # Python 3.11 FastMCP & analytics agents (:8000)
 │   ├── agents/               # Phase 1 analysis/prompt/copilot agents
 │   ├── ml/                   # Phase 2 ML preprocessing, pipelines, registry, reporting, runner
@@ -111,8 +121,9 @@ DataLyze/
 │   ├── nl2sql/               # Phase 5 LangChain SQLAgent, schema intel, optimizer, explainer, visualizer
 │   ├── rag/                  # Phase 6 RAG processor, embeddings, ChromaDB/FAISS stores, retriever, intelligence
 │   ├── multi_agent/          # Phase 7 16-agent team, LangGraph/CrewAI/AutoGen runner, HITL workflow engine
+│   ├── research/             # Phase 8 XAI, hallucination detection, RAG eval, safety, multilingual, benchmarks, experiments
 │   ├── utils/                # SQLite query runner
-│   ├── tests/                # Phase 1 through Phase 7 unit tests
+│   ├── tests/                # Phase 1 through Phase 8 unit tests
 │   └── server.py             # FastMCP tool definitions
 ├── DB/                       # Sample SQLite database (Students.db)
 └── scripts/                  # Repository formatting & syntax check utility
@@ -133,7 +144,7 @@ cp mcp-server/.env.example mcp-server/.env
 
 - `backend/.env`: `PORT`, `MONGODB_URI`, `FRONTEND_URL`, `JWT_SECRET`, `ENABLE_DEV_SEED`, `LLM_RATE_LIMIT_WINDOW_MS`, `LLM_RATE_LIMIT_MAX`
 - `frontend/.env`: `VITE_API_BASE_URL`
-- `mcp-server/.env`: `GEMINI_API_KEY`, `MONGODB_URI`, `LLM_DEFAULT_PROVIDER`, `LLM_DEFAULT_MODEL`, `OLLAMA_BASE_URL`, `OPENAI_BASE_URL`, `OPENAI_API_KEY`, `HF_INFERENCE_BASE_URL`, `HF_API_TOKEN`, `GGUF_MODEL_PATH`, `LLAMA_SERVER_URL`, `LLM_TEMPERATURE`, `LLM_MAX_OUTPUT_TOKENS`, `LLM_MAX_CONTEXT_TOKENS`, `NL2SQL_ALLOW_WRITE`, `NL2SQL_QUERY_TIMEOUT_SEC`, `RAG_EMBEDDING_PROVIDER`, `RAG_EMBEDDING_MODEL`, `RAG_VECTOR_DB`, `RAG_CHUNK_SIZE`, `RAG_CHUNK_OVERLAP`, `RAG_MAX_FILE_SIZE_MB`, `AGENT_FRAMEWORK`, `AGENT_MAX_STEPS`, `AGENT_MAX_RUNTIME_SEC`, `AGENT_MAX_RETRIES`
+- `mcp-server/.env`: `GEMINI_API_KEY`, `MONGODB_URI`, `LLM_DEFAULT_PROVIDER`, `LLM_DEFAULT_MODEL`, `OLLAMA_BASE_URL`, `OPENAI_BASE_URL`, `OPENAI_API_KEY`, `HF_INFERENCE_BASE_URL`, `HF_API_TOKEN`, `GGUF_MODEL_PATH`, `LLAMA_SERVER_URL`, `LLM_TEMPERATURE`, `LLM_MAX_OUTPUT_TOKENS`, `LLM_MAX_CONTEXT_TOKENS`, `NL2SQL_ALLOW_WRITE`, `NL2SQL_QUERY_TIMEOUT_SEC`, `RAG_EMBEDDING_PROVIDER`, `RAG_EMBEDDING_MODEL`, `RAG_VECTOR_DB`, `RAG_CHUNK_SIZE`, `RAG_CHUNK_OVERLAP`, `RAG_MAX_FILE_SIZE_MB`, `AGENT_FRAMEWORK`, `AGENT_MAX_STEPS`, `AGENT_MAX_RUNTIME_SEC`, `AGENT_MAX_RETRIES`, `RESEARCH_DEFAULT_LANGUAGE`, `RESEARCH_INFERENCE_CACHE`
 
 ### Multi-Agent Framework Guide (`LangGraph` / `CrewAI` / `AutoGen`)
 
@@ -212,6 +223,7 @@ mcp-server/venv/Scripts/python.exe mcp-server/tests/test_phase4_llm.py
 mcp-server/venv/Scripts/python.exe mcp-server/tests/test_phase5_nl2sql.py
 mcp-server/venv/Scripts/python.exe mcp-server/tests/test_phase6_rag.py
 mcp-server/venv/Scripts/python.exe mcp-server/tests/test_phase7_agents.py
+mcp-server/venv/Scripts/python.exe mcp-server/tests/test_phase8_research.py
 mcp-server/venv/Scripts/python.exe mcp-server/test_copilot_rag.py
 mcp-server/venv/Scripts/python.exe mcp-server/test_nl_query_engine.py
 ```
@@ -252,6 +264,9 @@ mcp-server/venv/Scripts/python.exe mcp-server/test_nl_query_engine.py
 | `GET` / `POST` | `/api/agents/registry`, `/api/agents/framework`, `/api/agents/workflows` | List 16 specialist agents, switch LangGraph/CrewAI/AutoGen & create/list workflows |
 | `POST` | `/api/agents/workflows/run`, `.../pause`, `.../resume`, `.../cancel`, `.../approve` | Run autonomous workflows & Human-in-the-Loop approvals, overrides & checkpoints |
 | `GET` | `/api/agents/workflows/:id`, `.../logs`, `.../trace`, `.../artifacts`, `.../memory`, `/api/agents/observability` | Workflow timeline, traces, agent logs, generated artifacts, hierarchical memory & audit logs |
+| `POST` | `/api/research/xai/explain`, `/api/research/hallucination`, `/api/research/rag-eval` | Explainable AI (SHAP/LIME), hallucination claim checks & RAG evaluation metrics |
+| `POST` | `/api/research/safety`, `/api/research/multilingual`, `/api/research/benchmarks`, `/api/research/inference` | Safety/PII screening, 8-language QA, ML/Vector/INT8 benchmarks & TorchScript JIT inference |
+| `GET` / `POST` / `DELETE` | `/api/research/experiments`, `/api/research/experiments/compare`, `/api/research/experiments/:id` | Persistent experiment tracking, run metric comparison & lifecycle management |
 
 ---
 
@@ -313,9 +328,13 @@ curl -X POST http://localhost:5000/api/rag/chat \
 curl -X POST http://localhost:5000/api/agents/workflows \
   -H "Content-Type: application/json" \
   -d '{"goal": "Analyze this sales dataset.", "framework": "langgraph", "requireApproval": true, "autoRun": true}'
+
+# Phase 8 Research Studio (XAI SHAP/LIME & RAG Evaluation) Example
+curl -X POST http://localhost:5000/api/research/xai/explain -H "Content-Type: application/json" -d '{"rowIndex": 0}'
+curl -X POST http://localhost:5000/api/research/rag-eval -H "Content-Type: application/json" -d '{}'
 ```
 
-### Deployment Notes (Phases 4–7)
+### Deployment Notes (Phases 4–8)
 
 - Deploy the Express API gateway (`backend/src/server.js`) alongside the Python `mcp-server` virtualenv with persistent write access for `mcp-server/data/` (conversations, NL2SQL connections/history, RAG collections/vectors, multi-agent workflow checkpoints/long-term memory) and `backend/uploads/rag/`.
 - Configure `LLM_RATE_LIMIT_MAX`, `AGENT_MAX_STEPS`, `AGENT_MAX_RUNTIME_SEC`, `RAG_VECTOR_DB`, and `NL2SQL_ALLOW_WRITE=false` per environment and never commit `.env` files containing provider tokens.
