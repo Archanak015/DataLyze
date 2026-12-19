@@ -159,6 +159,46 @@ def visualization_data(file_path: str, chart_type: str = "auto"):
         return {"success": False, "error": str(e)}
 
 
+@mcp.tool()
+def ml_preprocess_preview(file_path: str):
+    try:
+        from ml.runner import execute_action
+        return execute_action("preview", {"filePath": file_path})
+    except Exception as e:
+        return {"success": False, "error": str(e)}
+
+
+@mcp.tool()
+def ml_train_model(
+    file_path: str,
+    task_type: str = "regression",
+    target_column: str = "",
+    date_column: str = "",
+):
+    try:
+        from ml.runner import execute_action
+        return execute_action(
+            "train",
+            {
+                "filePath": file_path,
+                "taskType": task_type,
+                "targetColumn": target_column or None,
+                "dateColumn": date_column or None,
+            },
+        )
+    except Exception as e:
+        return {"success": False, "error": str(e)}
+
+
+@mcp.tool()
+def ml_predict(model_id: str, records: list):
+    try:
+        from ml.runner import execute_action
+        return execute_action("predict", {"modelId": model_id, "records": records})
+    except Exception as e:
+        return {"success": False, "error": str(e)}
+
+
 @mcp.custom_route("/health", methods=["GET"])
 async def health(request: Request):
     return JSONResponse({
@@ -169,7 +209,10 @@ async def health(request: Request):
             "statistical_analysis",
             "correlation_analysis",
             "anomaly_detection",
-            "visualization_data"
+            "visualization_data",
+            "ml_preprocess_preview",
+            "ml_train_model",
+            "ml_predict"
         ]
     })
 

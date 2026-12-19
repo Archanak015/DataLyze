@@ -15,6 +15,16 @@ AI-powered data analysis platform combining a React 19 + Vite interactive analyt
 
 ---
 
+## Phase 2 Status: Machine Learning
+
+- **Supervised Learning:** Regression (`DummyRegressor`, `LinearRegression`, `Ridge`, `RandomForestRegressor`, `GradientBoostingRegressor`) & Classification (`DummyClassifier`, `LogisticRegression`, `RandomForestClassifier`, `GradientBoostingClassifier`) with leak-free train/test splitting before fit.
+- **Unsupervised & Recommender Systems:** Customer Segmentation (`KMeans` auto-selected via Silhouette Score + 2D PCA projections & segment profiles) and Recommendation Engine (`Cosine Feature Similarity` item recommender).
+- **Time-Series & Anomaly Detection:** Chronological Time-Series Forecasting (stationarity diagnostics, lag/calendar features, `TimeSeriesSplit`, 95% forecast intervals) and ML Anomaly Detection (`IsolationForest` + `LocalOutlierFactor` + Z-Score comparison).
+- **Preprocessing, Feature Engineering & Tuning:** Automated missingness imputation, scaling (`StandardScaler`/`RobustScaler`), date expansion, interaction ratios, missingness flags, `VarianceThreshold` + `SelectKBest`, K-Fold / Stratified CV, and `RandomizedSearchCV` hyperparameter tuning.
+- **Persistence, Prediction APIs & UI:** `.joblib` model registry (`mcp-server/saved_models/`), `/api/ml/*` REST endpoints, responsive **ML Studio** UI with Recharts visualizations, live Prediction Playground, and downloadable Automated ML Reports (Markdown/JSON).
+
+---
+
 ## Architecture
 
 ```text
@@ -33,13 +43,15 @@ DataLyze/
 ├── frontend/                 # React 19 + Vite 8 SPA (:5173)
 │   ├── src/
 │   │   ├── components/analytics/  # VisualizationEngine, UniversalChartVisualizer, CombinedComparativeDashboard
+│   │   ├── components/ml/         # MLStudio, MLVisualizations, mlApi client
 │   │   ├── pages/            # LandingPage, Auth
 │   │   └── App.jsx           # Main analytics workspace
 │   └── tests/                # Analytics & schema inference tests
 ├── mcp-server/               # Python 3.11 FastMCP & analytics agents (:8000)
 │   ├── agents/               # orchestrator, analysis_agent, insights_agent, prompt_agent, copilot_engine, ingestion_pipeline
+│   ├── ml/                   # Phase 2 ML preprocessing, pipelines, registry, reporting, runner
 │   ├── utils/                # SQLite query runner
-│   ├── tests/                # Phase 1 pipeline unit tests
+│   ├── tests/                # Phase 1 & Phase 2 unit tests
 │   └── server.py             # FastMCP tool definitions
 ├── DB/                       # Sample SQLite database (Students.db)
 └── scripts/                  # Repository formatting & syntax check utility
@@ -106,6 +118,7 @@ npm --prefix frontend run build
 
 # Python MCP server tests
 mcp-server/venv/Scripts/python.exe mcp-server/tests/test_phase1_pipeline.py
+mcp-server/venv/Scripts/python.exe mcp-server/tests/test_phase2_ml.py
 mcp-server/venv/Scripts/python.exe mcp-server/test_copilot_rag.py
 mcp-server/venv/Scripts/python.exe mcp-server/test_nl_query_engine.py
 ```
@@ -125,3 +138,6 @@ mcp-server/venv/Scripts/python.exe mcp-server/test_nl_query_engine.py
 | `GET` / `POST` | `/api/mongodb-collections`, `/api/analyze-mongodb/:collection` | MongoDB inspection & direct AI analysis |
 | `POST` | `/api/git/scan`, `/api/git/analyze-file`, `/api/git/analyze-activity`, `/api/git/analyze-raw` | GitHub repository & commit analytics |
 | `POST` | `/api/prompt/generate`, `/api/prompt/chat` | Synthetic dataset generation & dataset Q&A |
+| `POST` | `/api/ml/preprocess-preview`, `/api/ml/train` | ML dataset profiling, feature engineering & model training |
+| `POST` | `/api/ml/predict`, `/api/ml/recommend` | Live inference & top-N recommendations from saved models |
+| `GET` / `DELETE` | `/api/ml/models`, `/api/ml/models/:id`, `/api/ml/models/:id/report` | Saved ML model registry & Markdown/JSON report exports |

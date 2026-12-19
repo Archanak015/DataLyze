@@ -88,6 +88,7 @@ import UniversalChartVisualizer from "./components/analytics/UniversalChartVisua
 import DynamicChartAxisControls from "./components/analytics/DynamicChartAxisControls";
 import ChartErrorBoundary from "./components/analytics/ChartErrorBoundary";
 import CombinedComparativeDashboard from "./components/analytics/CombinedComparativeDashboard";
+import MLStudio from "./components/ml/MLStudio";
 
 const API_URL = import.meta.env.VITE_API_BASE_URL || "http://localhost:5000";
 const MAX_UPLOAD_FILES = 11;
@@ -11912,6 +11913,30 @@ function App() {
             </div>
           </div>
 
+          <div
+            className={`service-card ${
+              activeSource === "ml" ? "active-service" : ""
+            }`}
+            onClick={() => {
+              setActiveSource("ml");
+              setError("");
+            }}
+          >
+            <div className="service-icon">
+              <Brain size={21} />
+            </div>
+
+            <div>
+              <div className="service-title">
+                ML Studio
+              </div>
+
+              <div className="service-description">
+                Train, tune & predict
+              </div>
+            </div>
+          </div>
+
         </div>
 
         {/* ACTIVE SOURCE PANEL */}
@@ -13116,6 +13141,10 @@ function App() {
             </section>
           );
         })()}
+
+        {activeSource === "ml" && (
+          <MLStudio activeDataset={uploadedDatasets[activeDatasetIndex] || null} />
+        )}
 
         {/* ==================================================
             COLLAPSIBLE GENERATED DATASET SUBSECTION

@@ -18,6 +18,7 @@ require("dotenv").config();
 
 const { runPythonAgent } = require("./services/pythonAgentService");
 const authRoutes = require("./routes/authRoutes");
+const mlRoutes = require("./routes/mlRoutes");
 const sqlService = require("./services/sqlService");
 const promptService = require("./services/promptService");
 const gitService = require("./services/gitService");
@@ -306,6 +307,11 @@ app.get(
 app.use(
     "/api/auth",
     authRoutes
+);
+
+app.use(
+    "/api/ml",
+    mlRoutes
 );
 
 // ============================================================

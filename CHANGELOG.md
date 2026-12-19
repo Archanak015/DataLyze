@@ -2,6 +2,17 @@
 
 All notable changes to **DataLyze** are documented in this file.
 
+## [1.0-phase2] - 2026-12-18
+
+### Added
+- **Phase 2 – Machine Learning** complete:
+  - Leak-free ML preprocessing, feature engineering (`FeatureEngineeringTransformer`, `AutoTabularPreprocessor`), and `VarianceThreshold` + `SelectKBest` feature selection ([mcp-server/ml/preprocessing.py](mcp-server/ml/preprocessing.py)).
+  - 6 ML pipelines in [mcp-server/ml/pipelines.py](mcp-server/ml/pipelines.py): Regression, Classification, Customer Segmentation (K-Means + Silhouette auto-k + 2D PCA), Recommendation Engine (Cosine Similarity), Time-Series Forecasting (`TimeSeriesSplit` + 95% confidence bounds), and Anomaly Detection (`IsolationForest` + `LocalOutlierFactor` + Z-Score).
+  - Cross-validation (`KFold`, `StratifiedKFold`, `TimeSeriesSplit`), hyperparameter tuning (`RandomizedSearchCV`), `.joblib` model persistence & prediction engine ([mcp-server/ml/registry.py](mcp-server/ml/registry.py)), and Automated ML Report builder ([mcp-server/ml/reporting.py](mcp-server/ml/reporting.py)).
+  - Backend ML service, controller, and REST APIs (`/api/ml/*`) in [backend/src/routes/mlRoutes.js](backend/src/routes/mlRoutes.js), [backend/src/controllers/mlController.js](backend/src/controllers/mlController.js), and [backend/src/services/mlService.js](backend/src/services/mlService.js), plus FastMCP ML tools in [mcp-server/server.py](mcp-server/server.py).
+  - Responsive frontend **ML Studio** ([frontend/src/components/ml/MLStudio.jsx](frontend/src/components/ml/MLStudio.jsx), [frontend/src/components/ml/MLVisualizations.jsx](frontend/src/components/ml/MLVisualizations.jsx), [frontend/src/components/ml/mlApi.js](frontend/src/components/ml/mlApi.js)) integrated into [frontend/src/App.jsx](frontend/src/App.jsx) with prediction visualizations, live inference playground, model registry, and Markdown/JSON report downloads.
+  - Phase 2 test suites: [mcp-server/tests/test_phase2_ml.py](mcp-server/tests/test_phase2_ml.py) and [backend/tests/ml.test.js](backend/tests/ml.test.js).
+
 ## [1.0-phase1] - 2026-12-18
 
 ### Added
