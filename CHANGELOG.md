@@ -2,6 +2,20 @@
 
 All notable changes to **DataLyze** are documented in this file.
 
+## [1.0-phase5] - 2026-12-19
+
+### Added
+- **Phase 5 – Natural Language to SQL** complete:
+  - LangChain-integrated `DataLyzeSQLDatabase`, `SQLDatabaseToolkit`, `ChatPromptTemplate`, conversational memory, and multi-step self-repairing `SQLAgent` in [mcp-server/nl2sql/agent.py](mcp-server/nl2sql/agent.py) supporting multi-table joins, `GROUP BY` + `HAVING`, window functions, CTEs/subqueries, date filtering, sorting, and pagination.
+  - Multi-database isolated connection manager (SQLite, PostgreSQL, MySQL, MongoDB + SQL-to-MongoDB aggregation translation) in [mcp-server/nl2sql/connections.py](mcp-server/nl2sql/connections.py).
+  - Schema discovery with PK/FK detection, relationship inference, and TF-IDF schema vector embeddings in [mcp-server/nl2sql/schema_intel.py](mcp-server/nl2sql/schema_intel.py).
+  - SQL syntax validation, injection prevention, read-only / RBAC write policy enforcement, query timeout guards, and immutable audit logging in [mcp-server/nl2sql/security.py](mcp-server/nl2sql/security.py).
+  - Execution plan analyzer (`EXPLAIN QUERY PLAN`), optimization recommendations, AI SQL explanation, and 9-type auto-visualization engine (`bar`, `line`, `pie`, `scatter`, `histogram`, `box`, `heatmap`, `kpi`, `table`) in [mcp-server/nl2sql/optimizer.py](mcp-server/nl2sql/optimizer.py), [mcp-server/nl2sql/explainer.py](mcp-server/nl2sql/explainer.py), and [mcp-server/nl2sql/visualizer.py](mcp-server/nl2sql/visualizer.py).
+  - Query history, saved queries, telemetry observability, CLI runner, and MCP tools (`nl2sql_ask`, `nl2sql_inspect_schema`, `nl2sql_explain_sql`) in [mcp-server/nl2sql/storage.py](mcp-server/nl2sql/storage.py), [mcp-server/nl2sql/observability.py](mcp-server/nl2sql/observability.py), [mcp-server/nl2sql/runner.py](mcp-server/nl2sql/runner.py), and [mcp-server/server.py](mcp-server/server.py).
+  - Express `/api/nl2sql/*` REST APIs behind rate limiting in [backend/src/routes/nl2sqlRoutes.js](backend/src/routes/nl2sqlRoutes.js), [backend/src/controllers/nl2sqlController.js](backend/src/controllers/nl2sqlController.js), and [backend/src/services/nl2sqlService.js](backend/src/services/nl2sqlService.js).
+  - Responsive frontend **SQL Copilot Studio** ([frontend/src/components/nl2sql/SQLCopilotStudio.jsx](frontend/src/components/nl2sql/SQLCopilotStudio.jsx), [frontend/src/components/nl2sql/SQLVisualizer.jsx](frontend/src/components/nl2sql/SQLVisualizer.jsx), [frontend/src/components/nl2sql/nl2sqlApi.js](frontend/src/components/nl2sql/nl2sqlApi.js)) integrated into [frontend/src/App.jsx](frontend/src/App.jsx).
+  - Phase 5 automated tests: [mcp-server/tests/test_phase5_nl2sql.py](mcp-server/tests/test_phase5_nl2sql.py), [backend/tests/nl2sql.test.js](backend/tests/nl2sql.test.js), and [frontend/tests/nl2sqlApi.test.js](frontend/tests/nl2sqlApi.test.js).
+
 ## [1.0-phase4] - 2026-12-19
 
 ### Added

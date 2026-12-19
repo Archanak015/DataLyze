@@ -21,6 +21,7 @@ const authRoutes = require("./routes/authRoutes");
 const mlRoutes = require("./routes/mlRoutes");
 const dlRoutes = require("./routes/dlRoutes");
 const llmRoutes = require("./routes/llmRoutes");
+const nl2sqlRoutes = require("./routes/nl2sqlRoutes");
 const sqlService = require("./services/sqlService");
 const promptService = require("./services/promptService");
 const gitService = require("./services/gitService");
@@ -324,6 +325,11 @@ app.use(
 app.use(
     "/api/llm",
     llmRoutes
+);
+
+app.use(
+    "/api/nl2sql",
+    nl2sqlRoutes
 );
 
 // ============================================================

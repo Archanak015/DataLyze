@@ -46,6 +46,16 @@ AI-powered data analysis platform combining a React 19 + Vite interactive analyt
 
 ---
 
+## Phase 5 Status: Natural Language to SQL
+
+- **English-to-SQL & Complex Query Support:** Generates multi-table `JOIN`s, `GROUP BY` + `HAVING` aggregations, analytical window functions (`RANK() OVER`, `SUM() OVER`), nested subqueries/CTEs (`WITH ... AS`), date filtering, dynamic predicates, sorting, and `LIMIT`/`OFFSET` pagination (`mcp-server/nl2sql/agent.py`).
+- **LangChain SQLDatabase & SQLAgent:** Implements `DataLyzeSQLDatabase`, `SQLDatabaseToolkit` (`sql_db_list_tables`, `sql_db_schema`, `sql_db_query_checker`, `sql_db_query`, `sql_db_explain`), `ChatPromptTemplate`, conversational memory, automatic query repair/retry, and Phase 4 provider routing.
+- **Multi-Database Support & Schema Intelligence:** Supports **SQLite**, **PostgreSQL**, **MySQL**, and **MongoDB** (including SQL-to-MongoDB aggregation pipeline translation in `mcp-server/nl2sql/connections.py`), plus PK/FK detection, relationship inference, and TF-IDF schema vector embeddings (`mcp-server/nl2sql/schema_intel.py`).
+- **SQL Validation, Optimization & AI Explanation:** Blocks SQL injection patterns and stacked statements, enforces configurable read-only vs role-checked write permissions, executes `EXPLAIN QUERY PLAN` efficiency scoring (`mcp-server/nl2sql/optimizer.py`), and generates plain-English + business SQL explanations (`mcp-server/nl2sql/explainer.py`).
+- **Automatic Visualizations & SQL Copilot UI:** Recommends and renders **Bar Chart**, **Line Chart**, **Pie Chart**, **Scatter Plot**, **Histogram**, **Box Plot**, **Heatmap**, **KPI Cards**, and **Data Tables** in **SQL Copilot AI** (`frontend/src/components/nl2sql/SQLCopilotStudio.jsx`, `SQLVisualizer.jsx`) with syntax highlighting, schema browser, query history, saved queries, observability, and audit logs.
+
+---
+
 ## Architecture
 
 ```text
@@ -56,8 +66,8 @@ DataLyze/
 │   │   ├── controllers/      # Auth request handlers
 │   │   ├── middleware/       # JWT auth protection & LLM rateLimiter
 │   │   ├── models/           # Mongoose User schema
-│   │   ├── routes/           # /api/auth, /api/ml, /api/dl, and /api/llm routes
-│   │   ├── services/         # SQL, GitHub, Python agent, prompt, ingestion, ML, DL, LLM services
+│   │   ├── routes/           # /api/auth, /api/ml, /api/dl, /api/llm, and /api/nl2sql routes
+│   │   ├── services/         # SQL, GitHub, Python agent, prompt, ingestion, ML, DL, LLM, NL2SQL services
 │   │   ├── utils/            # Shared safeJson parser & pythonRunner
 │   │   └── server.js         # Express app & REST endpoints
 │   └── tests/                # Node integration & security tests
@@ -67,16 +77,18 @@ DataLyze/
 │   │   ├── components/ml/         # MLStudio, MLVisualizations, mlApi client
 │   │   ├── components/dl/         # DLStudio, DLVisualizations, dlApi client
 │   │   ├── components/llm/        # LLMStudio AI Copilot & llmApi SSE client
+│   │   ├── components/nl2sql/     # SQLCopilotStudio, SQLVisualizer & nl2sqlApi client
 │   │   ├── pages/            # LandingPage, Auth
 │   │   └── App.jsx           # Main analytics workspace
-│   └── tests/                # Analytics, ML, DL, and LLM frontend tests
+│   └── tests/                # Analytics, ML, DL, LLM, and NL2SQL frontend tests
 ├── mcp-server/               # Python 3.11 FastMCP & analytics agents (:8000)
 │   ├── agents/               # orchestrator, analysis_agent, insights_agent, prompt_agent, copilot_engine, ingestion_pipeline
 │   ├── ml/                   # Phase 2 ML preprocessing, pipelines, registry, reporting, runner
 │   ├── dl/                   # Phase 3 Deep Learning (PyTorch, TorchVision, Transformers)
 │   ├── llm/                  # Phase 4 LLM providers, prompts, memory, security, observability, analyst
+│   ├── nl2sql/               # Phase 5 LangChain SQLAgent, schema intel, optimizer, explainer, visualizer
 │   ├── utils/                # SQLite query runner
-│   ├── tests/                # Phase 1, Phase 2, Phase 3, and Phase 4 unit tests
+│   ├── tests/                # Phase 1 through Phase 5 unit tests
 │   └── server.py             # FastMCP tool definitions
 ├── DB/                       # Sample SQLite database (Students.db)
 └── scripts/                  # Repository formatting & syntax check utility
@@ -97,7 +109,14 @@ cp mcp-server/.env.example mcp-server/.env
 
 - `backend/.env`: `PORT`, `MONGODB_URI`, `FRONTEND_URL`, `JWT_SECRET`, `ENABLE_DEV_SEED`, `LLM_RATE_LIMIT_WINDOW_MS`, `LLM_RATE_LIMIT_MAX`
 - `frontend/.env`: `VITE_API_BASE_URL`
-- `mcp-server/.env`: `GEMINI_API_KEY`, `MONGODB_URI`, `LLM_DEFAULT_PROVIDER`, `LLM_DEFAULT_MODEL`, `OLLAMA_BASE_URL`, `OPENAI_BASE_URL`, `OPENAI_API_KEY`, `HF_INFERENCE_BASE_URL`, `HF_API_TOKEN`, `GGUF_MODEL_PATH`, `LLAMA_SERVER_URL`, `LLM_TEMPERATURE`, `LLM_MAX_OUTPUT_TOKENS`, `LLM_MAX_CONTEXT_TOKENS`
+- `mcp-server/.env`: `GEMINI_API_KEY`, `MONGODB_URI`, `LLM_DEFAULT_PROVIDER`, `LLM_DEFAULT_MODEL`, `OLLAMA_BASE_URL`, `OPENAI_BASE_URL`, `OPENAI_API_KEY`, `HF_INFERENCE_BASE_URL`, `HF_API_TOKEN`, `GGUF_MODEL_PATH`, `LLAMA_SERVER_URL`, `LLM_TEMPERATURE`, `LLM_MAX_OUTPUT_TOKENS`, `LLM_MAX_CONTEXT_TOKENS`, `NL2SQL_ALLOW_WRITE`, `NL2SQL_QUERY_TIMEOUT_SEC`
+
+### SQL Agent & NL2SQL Workflow Guide
+
+1. **Select or Add Database:** Choose built-in `sample_ecommerce` (SQLite), `students_db`, or register a **SQLite**, **PostgreSQL**, **MySQL**, or **MongoDB** connection via `/api/nl2sql/connections`.
+2. **Inspect Schema & Relationships:** Schema Intelligence inspects columns, primary/foreign keys, inferred cross-table join keys, and builds TF-IDF schema embeddings (`POST /api/nl2sql/schema`).
+3. **Ask in Natural Language:** Run `POST /api/nl2sql/ask` — LangChain `SQLAgent` selects relevant tables, plans joins/window functions/CTEs, validates safety rules, auto-repairs typos on retry, executes with timeout enforcement, scores the execution plan, explains the SQL in plain English, and recommends one of 9 chart types.
+4. **MongoDB SQL Translation:** Queries executed against a `mongodb` connection automatically translate `SELECT / WHERE / GROUP BY / ORDER BY / LIMIT` into a MongoDB aggregation pipeline (`$match` -> `$group` -> `$project` -> `$sort` -> `$limit`).
 
 ### LLM Model Setup Guide
 
@@ -154,6 +173,7 @@ mcp-server/venv/Scripts/python.exe mcp-server/tests/test_phase1_pipeline.py
 mcp-server/venv/Scripts/python.exe mcp-server/tests/test_phase2_ml.py
 mcp-server/venv/Scripts/python.exe mcp-server/tests/test_phase3_dl.py
 mcp-server/venv/Scripts/python.exe mcp-server/tests/test_phase4_llm.py
+mcp-server/venv/Scripts/python.exe mcp-server/tests/test_phase5_nl2sql.py
 mcp-server/venv/Scripts/python.exe mcp-server/test_copilot_rag.py
 mcp-server/venv/Scripts/python.exe mcp-server/test_nl_query_engine.py
 ```
@@ -184,6 +204,9 @@ mcp-server/venv/Scripts/python.exe mcp-server/test_nl_query_engine.py
 | `POST` | `/api/llm/trends`, `/api/llm/recommendations`, `/api/llm/report` | AI business insights, strategic recommendations & PDF-ready Markdown reports |
 | `GET` / `DELETE` | `/api/llm/conversations`, `/api/llm/conversations/:sessionId` | Conversation history listing, retrieval & session deletion |
 | `GET` / `POST` | `/api/llm/providers`, `/api/llm/config`, `/api/llm/prompts`, `/api/llm/observability` | Provider/model switching, reusable prompt templates & token/latency/cost metrics |
+| `POST` | `/api/nl2sql/ask`, `/api/nl2sql/generate`, `/api/nl2sql/validate`, `/api/nl2sql/execute` | English-to-SQL generation, validation, safe execution & auto-repair across DBs |
+| `POST` | `/api/nl2sql/explain`, `/api/nl2sql/optimize`, `/api/nl2sql/visualize`, `/api/nl2sql/schema` | AI SQL explanation, EXPLAIN plan scoring, 9-type charts & PK/FK schema discovery |
+| `GET` / `POST` / `DELETE` | `/api/nl2sql/connections`, `/api/nl2sql/history`, `/api/nl2sql/saved`, `/api/nl2sql/observability` | DB connection management, query history, saved queries & observability/audit logs |
 
 ---
 
@@ -222,6 +245,15 @@ curl -X POST http://localhost:5000/api/llm/chat \
 curl -X POST http://localhost:5000/api/llm/report \
   -H "Content-Type: application/json" \
   -d '{"reportType": "executive_summary", "rows": [{"region": "North", "revenue": 28400}]}'
+
+# Phase 5 Natural Language to SQL (NL2SQL) Example
+curl -X POST http://localhost:5000/api/nl2sql/ask \
+  -H "Content-Type: application/json" \
+  -d '{
+    "connectionId": "sample_ecommerce",
+    "sessionId": "sales_session_1",
+    "question": "Show total revenue by customer segment top 5"
+  }'
 ```
 
 ### Deployment Notes (Phase 4)

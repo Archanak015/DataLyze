@@ -91,6 +91,7 @@ import CombinedComparativeDashboard from "./components/analytics/CombinedCompara
 import MLStudio from "./components/ml/MLStudio";
 import DLStudio from "./components/dl/DLStudio";
 import LLMStudio from "./components/llm/LLMStudio";
+import SQLCopilotStudio from "./components/nl2sql/SQLCopilotStudio";
 
 const API_URL = import.meta.env.VITE_API_BASE_URL || "http://localhost:5000";
 const MAX_UPLOAD_FILES = 11;
@@ -11987,6 +11988,30 @@ function App() {
             </div>
           </div>
 
+          <div
+            className={`service-card ${
+              activeSource === "nl2sql" ? "active-service" : ""
+            }`}
+            onClick={() => {
+              setActiveSource("nl2sql");
+              setError("");
+            }}
+          >
+            <div className="service-icon">
+              <Terminal size={21} />
+            </div>
+
+            <div>
+              <div className="service-title">
+                SQL Copilot AI
+              </div>
+
+              <div className="service-description">
+                English to SQL & Auto Charts
+              </div>
+            </div>
+          </div>
+
         </div>
 
         {/* ACTIVE SOURCE PANEL */}
@@ -13206,6 +13231,8 @@ function App() {
             activeChart={{ chartType: selectedChartType, xColumn, yColumn }}
           />
         )}
+
+        {activeSource === "nl2sql" && <SQLCopilotStudio />}
 
         {/* ==================================================
             COLLAPSIBLE GENERATED DATASET SUBSECTION

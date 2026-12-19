@@ -282,6 +282,36 @@ def llm_chat(question: str, file_path: str = "", session_id: str = "default"):
         return {"success": False, "error": str(e)}
 
 
+@mcp.tool()
+def nl2sql_ask(question: str, connection_id: str = "sample_ecommerce", session_id: str = "default"):
+    try:
+        from nl2sql.runner import execute_nl2sql_action
+        return execute_nl2sql_action(
+            "ask",
+            {"question": question, "connectionId": connection_id, "sessionId": session_id},
+        )
+    except Exception as e:
+        return {"success": False, "error": str(e)}
+
+
+@mcp.tool()
+def nl2sql_inspect_schema(connection_id: str = "sample_ecommerce"):
+    try:
+        from nl2sql.runner import execute_nl2sql_action
+        return execute_nl2sql_action("schema", {"connectionId": connection_id})
+    except Exception as e:
+        return {"success": False, "error": str(e)}
+
+
+@mcp.tool()
+def nl2sql_explain_sql(sql: str, connection_id: str = "sample_ecommerce"):
+    try:
+        from nl2sql.runner import execute_nl2sql_action
+        return execute_nl2sql_action("explain", {"sql": sql, "connectionId": connection_id})
+    except Exception as e:
+        return {"success": False, "error": str(e)}
+
+
 @mcp.custom_route("/health", methods=["GET"])
 async def health(request: Request):
     return JSONResponse({
@@ -301,7 +331,10 @@ async def health(request: Request):
             "dl_sentiment_batch",
             "llm_summarize_dataset",
             "llm_explain_chart",
-            "llm_chat"
+            "llm_chat",
+            "nl2sql_ask",
+            "nl2sql_inspect_schema",
+            "nl2sql_explain_sql"
         ]
     })
 

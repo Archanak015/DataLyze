@@ -24,6 +24,12 @@ mcp-server/saved_dl_models/registry.json
 mcp-server/data/conversations/
 mcp-server/data/llm_observability.json
 mcp-server/data/llm_config.json
+mcp-server/data/nl2sql_audit.json
+mcp-server/data/nl2sql_connections.json
+mcp-server/data/nl2sql_history.json
+mcp-server/data/nl2sql_observability.json
+mcp-server/data/nl2sql_saved.json
+mcp-server/data/nl2sql_memory/
 *.log
 .vscode/
 .DS_Store
