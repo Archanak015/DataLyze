@@ -18,6 +18,9 @@ backend/data/
 *.ingestion_bundle.json
 mcp-server/saved_models/*.joblib
 mcp-server/saved_models/registry.json
+mcp-server/saved_dl_models/*.pt
+mcp-server/saved_dl_models/*.joblib
+mcp-server/saved_dl_models/registry.json
 *.log
 .vscode/
 .DS_Store

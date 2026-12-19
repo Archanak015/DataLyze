@@ -25,6 +25,16 @@ AI-powered data analysis platform combining a React 19 + Vite interactive analyt
 
 ---
 
+## Phase 3 Status: Deep Learning
+
+- **Neural Network Prediction:** Configurable PyTorch Feed-Forward Neural Networks (`ConfigurableMLP` with ReLU/GELU/SiLU/Tanh, BatchNorm, Dropout) for Regression and Classification with Early Stopping and Learning-Rate Scheduling (`ReduceLROnPlateau` / `CosineAnnealingLR`).
+- **Text Classification & Sentiment Analysis:** Tokenization, vocabulary embeddings, Bidirectional GRU pooling (`TextEmbeddingClassifier`), multi-class text classification, and binary/multi-class sentiment scoring with calibrated confidence scores and batch inference.
+- **Image Classification:** PyTorch `SimpleConvNet` CNN + TorchVision Transfer Learning (`ResNet-18`, `MobileNetV3-Small`) with image preprocessing and dataset augmentation (`RandomHorizontalFlip`, `RandomRotation`, `ColorJitter`).
+- **Hugging Face Transformers:** Fine-tuning (`DistilBertForSequenceClassification` / `AutoModelForSequenceClassification`), dense feature extraction (`AutoModel` / `DistilBertModel` embeddings + cosine similarity), and single/batch inference pipelines.
+- **Model Management & Visualizations:** Versioned `.pt` checkpoint persistence (`v1`, `v2`, ...) with preprocessor sidecars, `/api/dl/*` REST APIs (train, evaluate, predict, list, delete, download `.pt`), and responsive **Deep Learning Studio** UI plotting Training/Validation Loss, Accuracy, Confusion Matrices, ROC Curves, and Precision-Recall Curves.
+
+---
+
 ## Architecture
 
 ```text
@@ -44,14 +54,16 @@ DataLyze/
 │   ├── src/
 │   │   ├── components/analytics/  # VisualizationEngine, UniversalChartVisualizer, CombinedComparativeDashboard
 │   │   ├── components/ml/         # MLStudio, MLVisualizations, mlApi client
+│   │   ├── components/dl/         # DLStudio, DLVisualizations, dlApi client
 │   │   ├── pages/            # LandingPage, Auth
 │   │   └── App.jsx           # Main analytics workspace
-│   └── tests/                # Analytics & schema inference tests
+│   └── tests/                # Analytics, ML, and DL frontend tests
 ├── mcp-server/               # Python 3.11 FastMCP & analytics agents (:8000)
 │   ├── agents/               # orchestrator, analysis_agent, insights_agent, prompt_agent, copilot_engine, ingestion_pipeline
 │   ├── ml/                   # Phase 2 ML preprocessing, pipelines, registry, reporting, runner
+│   ├── dl/                   # Phase 3 Deep Learning (PyTorch, TorchVision, Transformers)
 │   ├── utils/                # SQLite query runner
-│   ├── tests/                # Phase 1 & Phase 2 unit tests
+│   ├── tests/                # Phase 1, Phase 2, and Phase 3 unit tests
 │   └── server.py             # FastMCP tool definitions
 ├── DB/                       # Sample SQLite database (Students.db)
 └── scripts/                  # Repository formatting & syntax check utility
@@ -119,6 +131,7 @@ npm --prefix frontend run build
 # Python MCP server tests
 mcp-server/venv/Scripts/python.exe mcp-server/tests/test_phase1_pipeline.py
 mcp-server/venv/Scripts/python.exe mcp-server/tests/test_phase2_ml.py
+mcp-server/venv/Scripts/python.exe mcp-server/tests/test_phase3_dl.py
 mcp-server/venv/Scripts/python.exe mcp-server/test_copilot_rag.py
 mcp-server/venv/Scripts/python.exe mcp-server/test_nl_query_engine.py
 ```
@@ -141,3 +154,30 @@ mcp-server/venv/Scripts/python.exe mcp-server/test_nl_query_engine.py
 | `POST` | `/api/ml/preprocess-preview`, `/api/ml/train` | ML dataset profiling, feature engineering & model training |
 | `POST` | `/api/ml/predict`, `/api/ml/recommend` | Live inference & top-N recommendations from saved models |
 | `GET` / `DELETE` | `/api/ml/models`, `/api/ml/models/:id`, `/api/ml/models/:id/report` | Saved ML model registry & Markdown/JSON report exports |
+| `POST` | `/api/dl/train`, `/api/dl/predict` | Train & run inference with PyTorch MLP, Text BiGRU, Vision CNN/ResNet, and Transformers |
+| `POST` | `/api/dl/sentiment`, `/api/dl/transformers/features` | Batch sentiment analysis & Hugging Face Transformer feature extraction |
+| `GET` / `DELETE` | `/api/dl/models`, `/api/dl/models/:id/evaluate`, `/api/dl/models/:id/download` | Versioned `.pt` model management, evaluation & binary checkpoint download |
+
+---
+
+### Deep Learning API Examples
+
+```bash
+# Train a configurable PyTorch Neural Network Regressor
+curl -X POST http://localhost:5000/api/dl/train \
+  -H "Content-Type: application/json" \
+  -d '{
+    "taskType": "nn_regression",
+    "targetColumn": "revenue",
+    "hiddenLayers": [64, 32],
+    "activation": "gelu",
+    "epochs": 25,
+    "patience": 6,
+    "rows": [{"spend": 4200, "visits": 185, "revenue": 18400}, ...]
+  }'
+
+# Batch Sentiment Analysis (binary or multiclass)
+curl -X POST http://localhost:5000/api/dl/sentiment \
+  -H "Content-Type: application/json" \
+  -d '{"mode": "multiclass", "texts": ["Excellent charts!", "Crash on upload"]}'
+```

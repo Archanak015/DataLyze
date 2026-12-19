@@ -2,6 +2,19 @@
 
 All notable changes to **DataLyze** are documented in this file.
 
+## [1.0-phase3] - 2026-12-19
+
+### Added
+- **Phase 3 – Deep Learning** complete:
+  - PyTorch neural network prediction (`ConfigurableMLP` regression & classification with Early Stopping and LR Scheduling) in [mcp-server/dl/tabular_nn.py](mcp-server/dl/tabular_nn.py).
+  - Text classification (`TextEmbeddingClassifier` BiGRU + tokenization + embeddings) and binary/multi-class sentiment analysis with batch inference & confidence scores in [mcp-server/dl/text_nlp.py](mcp-server/dl/text_nlp.py).
+  - Image classification (`SimpleConvNet`, `ResNet18`, `MobileNetV3-Small` transfer learning, TorchVision preprocessing & augmentation) in [mcp-server/dl/vision_cnn.py](mcp-server/dl/vision_cnn.py).
+  - Hugging Face Transformers fine-tuning, feature extraction, and inference pipeline in [mcp-server/dl/transformers_hub.py](mcp-server/dl/transformers_hub.py).
+  - Evaluation & visualization curves (Training/Validation Loss, Accuracy, Confusion Matrix, ROC Curves, Precision-Recall Curves) in [mcp-server/dl/metrics.py](mcp-server/dl/metrics.py), plus versioned `.pt` checkpoint registry in [mcp-server/dl/registry.py](mcp-server/dl/registry.py).
+  - Backend `/api/dl/*` REST endpoints (`train`, `evaluate`, `predict`, `sentiment`, `transformers/features`, `models`, `download`, `delete`) in [backend/src/routes/dlRoutes.js](backend/src/routes/dlRoutes.js), [backend/src/controllers/dlController.js](backend/src/controllers/dlController.js), and [backend/src/services/dlService.js](backend/src/services/dlService.js), sharing [backend/src/utils/pythonRunner.js](backend/src/utils/pythonRunner.js) with ML services.
+  - Responsive frontend **Deep Learning Studio** ([frontend/src/components/dl/DLStudio.jsx](frontend/src/components/dl/DLStudio.jsx), [frontend/src/components/dl/DLVisualizations.jsx](frontend/src/components/dl/DLVisualizations.jsx), [frontend/src/components/dl/dlApi.js](frontend/src/components/dl/dlApi.js)) integrated into [frontend/src/App.jsx](frontend/src/App.jsx).
+  - Phase 3 test suites: [mcp-server/tests/test_phase3_dl.py](mcp-server/tests/test_phase3_dl.py), [backend/tests/dl.test.js](backend/tests/dl.test.js), and [frontend/tests/dlApi.test.js](frontend/tests/dlApi.test.js).
+
 ## [1.0-phase2] - 2026-12-18
 
 ### Added

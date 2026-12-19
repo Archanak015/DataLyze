@@ -199,6 +199,48 @@ def ml_predict(model_id: str, records: list):
         return {"success": False, "error": str(e)}
 
 
+@mcp.tool()
+def dl_train_model(
+    task_type: str = "nn_regression",
+    file_path: str = "",
+    target_column: str = "",
+    text_column: str = "",
+    epochs: int = 20,
+):
+    try:
+        from dl.runner import execute_dl_action
+        return execute_dl_action(
+            "train",
+            {
+                "taskType": task_type,
+                "filePath": file_path or None,
+                "targetColumn": target_column or None,
+                "textColumn": text_column or None,
+                "epochs": epochs,
+            },
+        )
+    except Exception as e:
+        return {"success": False, "error": str(e)}
+
+
+@mcp.tool()
+def dl_predict(model_id: str, records: list):
+    try:
+        from dl.runner import execute_dl_action
+        return execute_dl_action("predict", {"modelId": model_id, "records": records})
+    except Exception as e:
+        return {"success": False, "error": str(e)}
+
+
+@mcp.tool()
+def dl_sentiment_batch(texts: list, mode: str = "multiclass"):
+    try:
+        from dl.runner import execute_dl_action
+        return execute_dl_action("sentiment_batch", {"texts": texts, "mode": mode})
+    except Exception as e:
+        return {"success": False, "error": str(e)}
+
+
 @mcp.custom_route("/health", methods=["GET"])
 async def health(request: Request):
     return JSONResponse({
@@ -212,7 +254,10 @@ async def health(request: Request):
             "visualization_data",
             "ml_preprocess_preview",
             "ml_train_model",
-            "ml_predict"
+            "ml_predict",
+            "dl_train_model",
+            "dl_predict",
+            "dl_sentiment_batch"
         ]
     })
 

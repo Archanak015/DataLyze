@@ -89,6 +89,7 @@ import DynamicChartAxisControls from "./components/analytics/DynamicChartAxisCon
 import ChartErrorBoundary from "./components/analytics/ChartErrorBoundary";
 import CombinedComparativeDashboard from "./components/analytics/CombinedComparativeDashboard";
 import MLStudio from "./components/ml/MLStudio";
+import DLStudio from "./components/dl/DLStudio";
 
 const API_URL = import.meta.env.VITE_API_BASE_URL || "http://localhost:5000";
 const MAX_UPLOAD_FILES = 11;
@@ -11937,6 +11938,30 @@ function App() {
             </div>
           </div>
 
+          <div
+            className={`service-card ${
+              activeSource === "dl" ? "active-service" : ""
+            }`}
+            onClick={() => {
+              setActiveSource("dl");
+              setError("");
+            }}
+          >
+            <div className="service-icon">
+              <Activity size={21} />
+            </div>
+
+            <div>
+              <div className="service-title">
+                Deep Learning
+              </div>
+
+              <div className="service-description">
+                PyTorch, CNN & Transformers
+              </div>
+            </div>
+          </div>
+
         </div>
 
         {/* ACTIVE SOURCE PANEL */}
@@ -13144,6 +13169,10 @@ function App() {
 
         {activeSource === "ml" && (
           <MLStudio activeDataset={uploadedDatasets[activeDatasetIndex] || null} />
+        )}
+
+        {activeSource === "dl" && (
+          <DLStudio activeDataset={uploadedDatasets[activeDatasetIndex] || null} />
         )}
 
         {/* ==================================================
