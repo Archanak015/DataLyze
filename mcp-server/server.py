@@ -339,6 +339,33 @@ def rag_analyze_document(doc_id: str):
         return {"success": False, "error": str(e)}
 
 
+@mcp.tool()
+def agents_list():
+    try:
+        from multi_agent.runner import execute_multi_agent_action
+        return execute_multi_agent_action("registry", {})
+    except Exception as e:
+        return {"success": False, "error": str(e)}
+
+
+@mcp.tool()
+def agents_run_workflow(goal: str = "Analyze this sales dataset.", framework: str = "langgraph"):
+    try:
+        from multi_agent.runner import execute_multi_agent_action
+        return execute_multi_agent_action("run", {"goal": goal, "framework": framework})
+    except Exception as e:
+        return {"success": False, "error": str(e)}
+
+
+@mcp.tool()
+def agents_workflow_status(workflow_id: str):
+    try:
+        from multi_agent.runner import execute_multi_agent_action
+        return execute_multi_agent_action("status", {"workflowId": workflow_id})
+    except Exception as e:
+        return {"success": False, "error": str(e)}
+
+
 @mcp.custom_route("/health", methods=["GET"])
 async def health(request: Request):
     return JSONResponse({
@@ -364,7 +391,10 @@ async def health(request: Request):
             "nl2sql_explain_sql",
             "rag_search_documents",
             "rag_chat_documents",
-            "rag_analyze_document"
+            "rag_analyze_document",
+            "agents_list",
+            "agents_run_workflow",
+            "agents_workflow_status"
         ]
     })
 

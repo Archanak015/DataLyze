@@ -33,6 +33,8 @@ mcp-server/data/nl2sql_memory/
 mcp-server/data/rag_*.json
 mcp-server/data/rag_media/
 mcp-server/data/rag_vectors/
+mcp-server/data/agent_workflows/
+mcp-server/data/agent_*.json
 *.log
 .vscode/
 .DS_Store

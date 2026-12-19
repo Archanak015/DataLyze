@@ -2,6 +2,18 @@
 
 All notable changes to **DataLyze** are documented in this file.
 
+## [1.0-phase7] - 2026-12-19
+
+### Added
+- **Phase 7 – AI Agents** complete:
+  - 16-agent autonomous AI Data Science Team (`Orchestrator`, `Planning`, `DataIngestion`, `DataCleaning`, `FeatureEngineering`, `MachineLearning`, `DeepLearning`, `SQL`, `RAG`, `Visualization`, `BusinessAnalyst`, `ExecutiveReport`, `Validation`, `Critic`, `Security`, `Monitoring`) in [mcp-server/multi_agent/agents.py](mcp-server/multi_agent/agents.py) reusing Phase 1–6 tools via [mcp-server/multi_agent/tools.py](mcp-server/multi_agent/tools.py).
+  - Interchangeable multi-agent framework backends (`LangGraph` `StateGraph`, `CrewAI`, `AutoGen`) in [mcp-server/multi_agent/frameworks.py](mcp-server/multi_agent/frameworks.py).
+  - Dependency-aware orchestrator, pub/sub `EventBus`, `AgentMessage` communication, hierarchical short-term/long-term/workflow/conversation memory, automatic retries, and Human-in-the-Loop approvals, manual overrides, pause/resume/cancel in [mcp-server/multi_agent/orchestrator.py](mcp-server/multi_agent/orchestrator.py), [mcp-server/multi_agent/communication.py](mcp-server/multi_agent/communication.py), and [mcp-server/multi_agent/memory.py](mcp-server/multi_agent/memory.py).
+  - Per-agent tool authorization matrix, execution limits, immutable audit logs, and workflow/agent latency/token/cost telemetry in [mcp-server/multi_agent/security.py](mcp-server/multi_agent/security.py) and [mcp-server/multi_agent/observability.py](mcp-server/multi_agent/observability.py), plus CLI runner & MCP tools (`agents_list`, `agents_run_workflow`, `agents_workflow_status`) in [mcp-server/multi_agent/runner.py](mcp-server/multi_agent/runner.py) and [mcp-server/server.py](mcp-server/server.py).
+  - Express `/api/agents/*` workflow & orchestration APIs in [backend/src/routes/multiAgentRoutes.js](backend/src/routes/multiAgentRoutes.js), [backend/src/controllers/multiAgentController.js](backend/src/controllers/multiAgentController.js), and [backend/src/services/multiAgentService.js](backend/src/services/multiAgentService.js).
+  - Responsive **Autonomous Multi-Agent AI Studio** with drag-and-drop DAG builder, 16-agent registry, live execution graph, HITL approval panel, artifact/memory inspector, and metrics in [frontend/src/components/agents/AgentsStudio.jsx](frontend/src/components/agents/AgentsStudio.jsx) and [frontend/src/components/agents/agentApi.js](frontend/src/components/agents/agentApi.js), integrated into [frontend/src/App.jsx](frontend/src/App.jsx).
+  - Phase 7 tests: [mcp-server/tests/test_phase7_agents.py](mcp-server/tests/test_phase7_agents.py), [backend/tests/agents.test.js](backend/tests/agents.test.js), and [frontend/tests/agentApi.test.js](frontend/tests/agentApi.test.js).
+
 ## [1.0-phase6] - 2026-12-19
 
 ### Added

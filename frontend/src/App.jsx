@@ -93,6 +93,7 @@ import DLStudio from "./components/dl/DLStudio";
 import LLMStudio from "./components/llm/LLMStudio";
 import SQLCopilotStudio from "./components/nl2sql/SQLCopilotStudio";
 import DocumentIntelligenceStudio from "./components/rag/DocumentIntelligenceStudio";
+import AgentsStudio from "./components/agents/AgentsStudio";
 
 const API_URL = import.meta.env.VITE_API_BASE_URL || "http://localhost:5000";
 const MAX_UPLOAD_FILES = 11;
@@ -12037,6 +12038,30 @@ function App() {
             </div>
           </div>
 
+          <div
+            className={`service-card ${
+              activeSource === "agents" ? "active-service" : ""
+            }`}
+            onClick={() => {
+              setActiveSource("agents");
+              setError("");
+            }}
+          >
+            <div className="service-icon">
+              <Brain size={21} />
+            </div>
+
+            <div>
+              <div className="service-title">
+                AI Agents Team
+              </div>
+
+              <div className="service-description">
+                LangGraph, CrewAI & AutoGen
+              </div>
+            </div>
+          </div>
+
         </div>
 
         {/* ACTIVE SOURCE PANEL */}
@@ -13260,6 +13285,10 @@ function App() {
         {activeSource === "nl2sql" && <SQLCopilotStudio />}
 
         {activeSource === "rag" && <DocumentIntelligenceStudio />}
+
+        {activeSource === "agents" && (
+          <AgentsStudio activeDataset={uploadedDatasets[activeDatasetIndex] || null} />
+        )}
 
         {/* ==================================================
             COLLAPSIBLE GENERATED DATASET SUBSECTION

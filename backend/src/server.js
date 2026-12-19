@@ -23,6 +23,7 @@ const dlRoutes = require("./routes/dlRoutes");
 const llmRoutes = require("./routes/llmRoutes");
 const nl2sqlRoutes = require("./routes/nl2sqlRoutes");
 const ragRoutes = require("./routes/ragRoutes");
+const multiAgentRoutes = require("./routes/multiAgentRoutes");
 const sqlService = require("./services/sqlService");
 const promptService = require("./services/promptService");
 const gitService = require("./services/gitService");
@@ -336,6 +337,11 @@ app.use(
 app.use(
     "/api/rag",
     ragRoutes
+);
+
+app.use(
+    "/api/agents",
+    multiAgentRoutes
 );
 
 // ============================================================

@@ -66,6 +66,16 @@ AI-powered data analysis platform combining a React 19 + Vite interactive analyt
 
 ---
 
+## Phase 7 Status: AI Agents
+
+- **16-Agent Autonomous Data Science Team:** Modular `BaseAgent` system (`mcp-server/multi_agent/agents.py`) featuring Orchestrator, Planning, Data Ingestion, Data Cleaning, Feature Engineering, Machine Learning, Deep Learning, SQL, RAG, Visualization, Business Analyst, Executive Report, Validation, Critic, Security, and Monitoring agents—each encapsulating `role`, `goals`, `tools`, `memory`, `reasoning`, `status`, and `execution_logs`.
+- **Interchangeable Multi-Agent Frameworks:** Unified framework adapter (`mcp-server/multi_agent/frameworks.py`) supporting **LangGraph** (`StateGraph` workflow compilation), **CrewAI** (role/task delegation), and **AutoGen** (group-chat turn coordinator), configurable via `AGENT_FRAMEWORK` or `/api/agents/framework`.
+- **Autonomous Workflow Engine & Communication:** Dynamically decomposes goals like *"Analyze this sales dataset."* into dependency-ordered DAG tasks (`DependencyTaskQueue`), communicates over a pub/sub `EventBus` and `AgentMessage` envelopes (`mcp-server/multi_agent/communication.py`), performs automatic retries/recovery, reuses Phase 1–6 tools (`mcp-server/multi_agent/tools.py`), and persists hierarchical short-term, long-term, conversation, and workflow memory (`mcp-server/multi_agent/memory.py`).
+- **Human-in-the-Loop, Security & Observability:** Supports approval checkpoints, manual parameter overrides, pause/resume/cancel (`mcp-server/multi_agent/orchestrator.py`), explicit per-agent tool authorization matrices, execution limits, audit logs (`mcp-server/multi_agent/security.py`), and latency/retry/token/cost tracking (`mcp-server/multi_agent/observability.py`).
+- **AI Agents Studio UI:** Drag-and-drop workflow DAG builder, 16-agent registry, live execution graph & timeline, HITL approval panel, artifacts viewer, memory inspector, history, and telemetry in `frontend/src/components/agents/AgentsStudio.jsx`.
+
+---
+
 ## Architecture
 
 ```text
@@ -76,8 +86,8 @@ DataLyze/
 │   │   ├── controllers/      # Auth request handlers
 │   │   ├── middleware/       # JWT auth protection & LLM rateLimiter
 │   │   ├── models/           # Mongoose User schema
-│   │   ├── routes/           # /api/auth, /api/ml, /api/dl, /api/llm, /api/nl2sql, and /api/rag routes
-│   │   ├── services/         # SQL, GitHub, Python agent, prompt, ingestion, ML, DL, LLM, NL2SQL, RAG services
+│   │   ├── routes/           # /api/auth, /api/ml, /api/dl, /api/llm, /api/nl2sql, /api/rag, and /api/agents routes
+│   │   ├── services/         # SQL, GitHub, Python agent, prompt, ingestion, ML, DL, LLM, NL2SQL, RAG, Multi-Agent services
 │   │   ├── utils/            # Shared safeJson parser & pythonRunner
 │   │   └── server.js         # Express app & REST endpoints
 │   └── tests/                # Node integration & security tests
@@ -89,18 +99,20 @@ DataLyze/
 │   │   ├── components/llm/        # LLMStudio AI Copilot & llmApi SSE client
 │   │   ├── components/nl2sql/     # SQLCopilotStudio, SQLVisualizer & nl2sqlApi client
 │   │   ├── components/rag/        # DocumentIntelligenceStudio & ragApi client
+│   │   ├── components/agents/     # AgentsStudio DAG builder & agentApi client
 │   │   ├── pages/            # LandingPage, Auth
 │   │   └── App.jsx           # Main analytics workspace
-│   └── tests/                # Analytics, ML, DL, LLM, NL2SQL, and RAG frontend tests
+│   └── tests/                # Analytics, ML, DL, LLM, NL2SQL, RAG, and Agents frontend tests
 ├── mcp-server/               # Python 3.11 FastMCP & analytics agents (:8000)
-│   ├── agents/               # orchestrator, analysis_agent, insights_agent, prompt_agent, copilot_engine, ingestion_pipeline
+│   ├── agents/               # Phase 1 analysis/prompt/copilot agents
 │   ├── ml/                   # Phase 2 ML preprocessing, pipelines, registry, reporting, runner
 │   ├── dl/                   # Phase 3 Deep Learning (PyTorch, TorchVision, Transformers)
 │   ├── llm/                  # Phase 4 LLM providers, prompts, memory, security, observability, analyst
 │   ├── nl2sql/               # Phase 5 LangChain SQLAgent, schema intel, optimizer, explainer, visualizer
 │   ├── rag/                  # Phase 6 RAG processor, embeddings, ChromaDB/FAISS stores, retriever, intelligence
+│   ├── multi_agent/          # Phase 7 16-agent team, LangGraph/CrewAI/AutoGen runner, HITL workflow engine
 │   ├── utils/                # SQLite query runner
-│   ├── tests/                # Phase 1 through Phase 6 unit tests
+│   ├── tests/                # Phase 1 through Phase 7 unit tests
 │   └── server.py             # FastMCP tool definitions
 ├── DB/                       # Sample SQLite database (Students.db)
 └── scripts/                  # Repository formatting & syntax check utility
@@ -121,7 +133,12 @@ cp mcp-server/.env.example mcp-server/.env
 
 - `backend/.env`: `PORT`, `MONGODB_URI`, `FRONTEND_URL`, `JWT_SECRET`, `ENABLE_DEV_SEED`, `LLM_RATE_LIMIT_WINDOW_MS`, `LLM_RATE_LIMIT_MAX`
 - `frontend/.env`: `VITE_API_BASE_URL`
-- `mcp-server/.env`: `GEMINI_API_KEY`, `MONGODB_URI`, `LLM_DEFAULT_PROVIDER`, `LLM_DEFAULT_MODEL`, `OLLAMA_BASE_URL`, `OPENAI_BASE_URL`, `OPENAI_API_KEY`, `HF_INFERENCE_BASE_URL`, `HF_API_TOKEN`, `GGUF_MODEL_PATH`, `LLAMA_SERVER_URL`, `LLM_TEMPERATURE`, `LLM_MAX_OUTPUT_TOKENS`, `LLM_MAX_CONTEXT_TOKENS`, `NL2SQL_ALLOW_WRITE`, `NL2SQL_QUERY_TIMEOUT_SEC`, `RAG_EMBEDDING_PROVIDER`, `RAG_EMBEDDING_MODEL`, `RAG_VECTOR_DB`, `RAG_CHUNK_SIZE`, `RAG_CHUNK_OVERLAP`, `RAG_MAX_FILE_SIZE_MB`
+- `mcp-server/.env`: `GEMINI_API_KEY`, `MONGODB_URI`, `LLM_DEFAULT_PROVIDER`, `LLM_DEFAULT_MODEL`, `OLLAMA_BASE_URL`, `OPENAI_BASE_URL`, `OPENAI_API_KEY`, `HF_INFERENCE_BASE_URL`, `HF_API_TOKEN`, `GGUF_MODEL_PATH`, `LLAMA_SERVER_URL`, `LLM_TEMPERATURE`, `LLM_MAX_OUTPUT_TOKENS`, `LLM_MAX_CONTEXT_TOKENS`, `NL2SQL_ALLOW_WRITE`, `NL2SQL_QUERY_TIMEOUT_SEC`, `RAG_EMBEDDING_PROVIDER`, `RAG_EMBEDDING_MODEL`, `RAG_VECTOR_DB`, `RAG_CHUNK_SIZE`, `RAG_CHUNK_OVERLAP`, `RAG_MAX_FILE_SIZE_MB`, `AGENT_FRAMEWORK`, `AGENT_MAX_STEPS`, `AGENT_MAX_RUNTIME_SEC`, `AGENT_MAX_RETRIES`
+
+### Multi-Agent Framework Guide (`LangGraph` / `CrewAI` / `AutoGen`)
+
+- **Default (`langgraph`):** Uses compiled `langgraph.graph.StateGraph` conditional edges so checkpoints halt gracefully and persist state until approved.
+- **Framework Switching:** Set `AGENT_FRAMEWORK=crewai` or `AGENT_FRAMEWORK=autogen` (or call `POST /api/agents/framework`) to switch orchestration backends without changing workflow definitions or agent tools.
 
 ### RAG Architecture, Embeddings & Vector Database Setup
 
@@ -194,6 +211,7 @@ mcp-server/venv/Scripts/python.exe mcp-server/tests/test_phase3_dl.py
 mcp-server/venv/Scripts/python.exe mcp-server/tests/test_phase4_llm.py
 mcp-server/venv/Scripts/python.exe mcp-server/tests/test_phase5_nl2sql.py
 mcp-server/venv/Scripts/python.exe mcp-server/tests/test_phase6_rag.py
+mcp-server/venv/Scripts/python.exe mcp-server/tests/test_phase7_agents.py
 mcp-server/venv/Scripts/python.exe mcp-server/test_copilot_rag.py
 mcp-server/venv/Scripts/python.exe mcp-server/test_nl_query_engine.py
 ```
@@ -231,6 +249,9 @@ mcp-server/venv/Scripts/python.exe mcp-server/test_nl_query_engine.py
 | `GET` / `PATCH` / `DELETE` | `/api/rag/documents`, `/api/rag/documents/:id`, `/api/rag/documents/:id/preview` | Document explorer, PDF/file preview, tags/category/visibility updates, favorites & deletion |
 | `POST` | `/api/rag/search`, `/api/rag/chat`, `/api/rag/compare`, `/api/rag/documents/:id/intelligence` | Hybrid search, grounded citation Q&A, cross-document comparison, NER/KPIs/summaries |
 | `GET` / `POST` / `DELETE` | `/api/rag/collections`, `/api/rag/embeddings`, `/api/rag/vectordb`, `/api/rag/observability` | Knowledge base collections, embedding config, ChromaDB/FAISS re-indexing & telemetry |
+| `GET` / `POST` | `/api/agents/registry`, `/api/agents/framework`, `/api/agents/workflows` | List 16 specialist agents, switch LangGraph/CrewAI/AutoGen & create/list workflows |
+| `POST` | `/api/agents/workflows/run`, `.../pause`, `.../resume`, `.../cancel`, `.../approve` | Run autonomous workflows & Human-in-the-Loop approvals, overrides & checkpoints |
+| `GET` | `/api/agents/workflows/:id`, `.../logs`, `.../trace`, `.../artifacts`, `.../memory`, `/api/agents/observability` | Workflow timeline, traces, agent logs, generated artifacts, hierarchical memory & audit logs |
 
 ---
 
@@ -287,9 +308,14 @@ curl -X POST http://localhost:5000/api/rag/upload \
 curl -X POST http://localhost:5000/api/rag/chat \
   -H "Content-Type: application/json" \
   -d '{"collection": "research_papers", "question": "What are the main findings and ARR figures?"}'
+
+# Phase 7 Autonomous Multi-Agent Workflow Example
+curl -X POST http://localhost:5000/api/agents/workflows \
+  -H "Content-Type: application/json" \
+  -d '{"goal": "Analyze this sales dataset.", "framework": "langgraph", "requireApproval": true, "autoRun": true}'
 ```
 
-### Deployment Notes (Phases 4–6)
+### Deployment Notes (Phases 4–7)
 
-- Deploy the Express API gateway (`backend/src/server.js`) alongside the Python `mcp-server` virtualenv with persistent write access for `mcp-server/data/` (conversations, NL2SQL history/connections, RAG collections, ChromaDB/FAISS vectors, extracted media) and `backend/uploads/rag/`.
-- Configure `LLM_RATE_LIMIT_MAX`, `RAG_MAX_FILE_SIZE_MB`, `RAG_VECTOR_DB`, and `NL2SQL_ALLOW_WRITE=false` per environment and never commit `.env` files containing provider tokens (`OPENAI_API_KEY`, `HF_API_TOKEN`, `GEMINI_API_KEY`).
+- Deploy the Express API gateway (`backend/src/server.js`) alongside the Python `mcp-server` virtualenv with persistent write access for `mcp-server/data/` (conversations, NL2SQL connections/history, RAG collections/vectors, multi-agent workflow checkpoints/long-term memory) and `backend/uploads/rag/`.
+- Configure `LLM_RATE_LIMIT_MAX`, `AGENT_MAX_STEPS`, `AGENT_MAX_RUNTIME_SEC`, `RAG_VECTOR_DB`, and `NL2SQL_ALLOW_WRITE=false` per environment and never commit `.env` files containing provider tokens.
